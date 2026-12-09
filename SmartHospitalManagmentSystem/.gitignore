@@ -1,0 +1,19 @@
+
+# Build output
+target/
+*.class
+
+# NetBeans local files
+nbproject/private/
+nbactions.xml
+nb-configuration.xml
+
+# App data (everyone gets their own)
+data/
+*.dat
+*.dat.bak
+*.dat.tmp
+
+# OS
+.DS_Store
+Thumbs.db
