@@ -1,10 +1,13 @@
 package com.mycompany.smarthospitalmanagmentsystem.domain.clinical;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.Objects;
 import com.mycompany.smarthospitalmanagmentsystem.validation.*;
 
-public class TestRequest {
+public class TestRequest implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
   private final String RequestId;
   private final String ConsultationId;

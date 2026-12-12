@@ -1,10 +1,14 @@
 package com.mycompany.smarthospitalmanagmentsystem.domain.pharmacy;
 import com.mycompany.smarthospitalmanagmentsystem.validation.Validator;
+
+import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 
-public class Prescription {
+public class Prescription implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private final String prescriptionId;
     private final String consultationId;

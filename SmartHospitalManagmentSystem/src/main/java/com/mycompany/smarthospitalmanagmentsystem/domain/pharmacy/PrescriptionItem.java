@@ -1,7 +1,11 @@
 package com.mycompany.smarthospitalmanagmentsystem.domain.pharmacy;
+import java.io.Serializable;
+
 import com.mycompany.smarthospitalmanagmentsystem.validation.Validator;
 
-public class PrescriptionItem {
+public class PrescriptionItem implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private final String medicationId;
     private final String dosage;

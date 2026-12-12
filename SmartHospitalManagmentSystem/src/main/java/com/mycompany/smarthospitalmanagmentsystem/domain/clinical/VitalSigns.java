@@ -1,6 +1,10 @@
 package com.mycompany.smarthospitalmanagmentsystem.domain.clinical;
 
-public class VitalSigns {
+import java.io.Serializable;
+
+public class VitalSigns implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private final double temperatureCelsius;
     private final int systolicPressure;

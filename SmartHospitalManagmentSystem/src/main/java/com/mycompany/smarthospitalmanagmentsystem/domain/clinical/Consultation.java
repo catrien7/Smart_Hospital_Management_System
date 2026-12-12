@@ -1,12 +1,15 @@
 
 package com.mycompany.smarthospitalmanagmentsystem.domain.clinical;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
 import com.mycompany.smarthospitalmanagmentsystem.validation.*;
 
-public class Consultation {
+public class Consultation implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private final String consultationId;
     private final String appointmentId;
