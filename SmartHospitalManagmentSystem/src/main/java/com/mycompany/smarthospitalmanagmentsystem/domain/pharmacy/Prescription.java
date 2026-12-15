@@ -132,7 +132,7 @@ public class Prescription implements Serializable {
         return status == PrescriptionStatus.FULFILLED;
     }
 
-    public Prescription withUpdatedItemsAndStatus(
+    public Prescription updatePrescription(
             List<PrescriptionItem> updatedItems,
             PrescriptionStatus newStatus) {
 
