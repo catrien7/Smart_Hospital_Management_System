@@ -33,6 +33,14 @@ public class User implements Serializable {
         this.email = email;
     }
 
+    public User copy() {
+        User c = new User(getId(), getFullName(), getUsername(), getPasswordHash(),
+                getPhone(), getEmail(),getRole());
+        
+        if (!isActive()) c.deactivate();
+        return c;
+    }
+    
     // Getters
     public String getId()           { return id; }
     public String getFullName()     { return fullName; }
