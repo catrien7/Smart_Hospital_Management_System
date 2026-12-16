@@ -2,8 +2,10 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package Services;
+package services;
 
+import util.errors.DepartmentServiceError;
+import staff.Department;
 import util.*;
 import java.util.Optional;
 import java.util.Comparator;

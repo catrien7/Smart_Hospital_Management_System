@@ -2,12 +2,17 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package util;
+package billing.discount;
 
+import java.math.BigDecimal;
 /**
  *
  * @author youssra67
  */
-public interface ErrorCode {
-    String message();
+public class NoDiscount implements DiscountStrategy {
+
+    @Override
+    public BigDecimal apply(BigDecimal subtotal) {
+        return BigDecimal.ZERO;
+    }
 }

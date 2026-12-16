@@ -4,6 +4,8 @@
  */
 package util;
 
+import util.errors.ErrorCode;
+
 /**
  *
  * @author youssra67

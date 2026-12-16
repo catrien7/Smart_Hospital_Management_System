@@ -8,6 +8,8 @@ package util;
  *
  * @author youssra67
  */
-public class PasswordHasher {
-    
+
+public interface PasswordHasher {
+    String hash(String plain);
+    boolean matches(String plain, String hash);
 }

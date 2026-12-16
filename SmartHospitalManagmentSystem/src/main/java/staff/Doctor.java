@@ -18,7 +18,6 @@ import util.*;
 public class Doctor extends User {
 
     private String departmentId;
-    private Department department;
     private String specialty;
     private BigDecimal consultationFee;
     private int slotMinutes;
@@ -26,13 +25,21 @@ public class Doctor extends User {
 
     public Doctor(String id, String fullName, String username, String passwordHash,
             String phone, String email,
-            Department department, String specialty,
+            String departmentId, String specialty,
             BigDecimal consultationFee, int slotMinutes) {
         super(id, fullName, username, passwordHash, phone, email, Role.DOCTOR);
-        this.department = department;
+        this.departmentId = departmentId;
         this.specialty = specialty;
         this.consultationFee = consultationFee;
         this.slotMinutes = slotMinutes;
+    }
+
+    public Doctor copy() {
+        Doctor c = new Doctor(getId(), getFullName(), getUsername(), getPasswordHash(),
+                getPhone(), getEmail(), departmentId, specialty, consultationFee, slotMinutes);
+        schedule.forEach(c::setWorkingHours);   // WorkingHours is immutable, so sharing it is safe
+        if (!isActive()) c.deactivate();
+        return c;
     }
 
     public void setWorkingHours(DayOfWeek day, WorkingHours hours) {

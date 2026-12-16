@@ -8,6 +8,10 @@ package util;
  *
  * @author youssra67
  */
-public class PlainTextPasswordHasher {
-    
+//this does nothing for now bas just in case we wanted to add it in the future
+public class PlainTextPasswordHasher implements PasswordHasher {
+    @Override public String hash(String plain) { return plain; }
+    @Override public boolean matches(String plain, String stored) {
+        return plain != null && plain.equals(stored);
+    }
 }
