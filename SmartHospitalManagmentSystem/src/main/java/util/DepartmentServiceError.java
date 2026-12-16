@@ -8,12 +8,12 @@ package util;
  *
  * @author youssra67
  */
-public enum DepartmentError implements ErrorCode {
+public enum DepartmentServiceError implements ErrorCode {
     NAME_REQUIRED("Department name is required."),
     DUPLICATE_NAME("A department with this name already exists."),
     NOT_FOUND("Department not found.");
 
     private final String message;
-    DepartmentError(String message) { this.message = message; }
+    DepartmentServiceError(String message) { this.message = message; }
     @Override public String message() { return message; }
 }
