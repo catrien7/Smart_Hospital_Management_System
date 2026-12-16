@@ -1,7 +1,9 @@
 package com.mycompany.smarthospitalmanagmentsystem.Users;
+import java.io.Serializable;
+
 import com.mycompany.smarthospitalmanagmentsystem.people.Staff.Role;
 
-public class Users {
+public class Users implements Serializable {
     private String userName;
     private String hashedPassword;
     private int staffId;
