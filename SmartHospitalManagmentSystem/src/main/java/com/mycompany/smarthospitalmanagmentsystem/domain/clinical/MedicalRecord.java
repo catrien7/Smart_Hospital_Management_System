@@ -97,7 +97,7 @@ public LocalDateTime getUpdatedAt() {
   return updatedAt;
 }
 public MedicalRecord updateMedicalRecord(
-         List<String> updatedAllergies,
+        List<String> updatedAllergies,
         List<String> updatedChronicConditions,
         String updatedMedicalNotes,
         LocalDateTime updateDate) {
