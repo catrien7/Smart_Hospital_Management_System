@@ -4,7 +4,7 @@
  */
 package com.mycompany.smarthospitalmanagmentsystem.services;
 
-import com.mycompany.smarthospitalmanagmentsystem.util.repositories.InvoiceRepository;
+import com.mycompany.smarthospitalmanagmentsystem.repository.InvoiceRepository;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -15,32 +15,46 @@ import com.mycompany.smarthospitalmanagmentsystem.report.reportGUI.*;
 import com.mycompany.smarthospitalmanagmentsystem.util.*;
 import com.mycompany.smarthospitalmanagmentsystem.util.errors.*;
 import com.mycompany.smarthospitalmanagmentsystem.staff.*;
+import com.mycompany.smarthospitalmanagmentsystem.repository.UserRepository;
+import com.mycompany.smarthospitalmanagmentsystem.repository.*;
+import com.mycompany.smarthospitalmanagmentsystem.domain.pharmacy.Medication;
+import com.mycompany.smarthospitalmanagmentsystem.billing.invoiceState.InvoiceStatusEnum;
+
+import java.util.function.*;
+import java.util.List;
 import billing.*;
- 
+
 /**
  *
  * @author youssra67
  */
 
 
+/**
+ * Builds the four reports and the dashboard. Reads only, never writes.
+ *
+ * Appointments and the waiting queue come in as plain functions until that module
+ * exists. When it does, replace them with its real repository.
+ */
 public class ReportService {
     private final InvoiceRepository invoices;
     private final UserRepository users;
-    private final AppointmentSource appointments;
-    private final StockSource stock;
-    private final QueueSource queue;
-    private final PatientCounter patients;
+    private final MedicationRepository medications;
+    private final patientsRepositry patients;
+    private final Function<DateRange, List<AppointmentInfo>> appointments;
+    private final IntSupplier waitingCount;
     private final Clock clock;
 
     public ReportService(InvoiceRepository invoices, UserRepository users,
-                         AppointmentSource appointments, StockSource stock,
-                         QueueSource queue, PatientCounter patients, Clock clock) {
+                         MedicationRepository medications, patientsRepositry patients,
+                         Function<DateRange, List<AppointmentInfo>> appointments,
+                         IntSupplier waitingCount, Clock clock) {
         this.invoices = invoices;
         this.users = users;
-        this.appointments = appointments;
-        this.stock = stock;
-        this.queue = queue;
+        this.medications = medications;
         this.patients = patients;
+        this.appointments = appointments;
+        this.waitingCount = waitingCount;
         this.clock = clock;
     }
 
@@ -71,7 +85,7 @@ public class ReportService {
     }
 
     private ReportResult appointmentsByStatus(DateRange range) {
-        List<AppointmentInfo> list = appointments.findBetween(range);
+        List<AppointmentInfo> list = appointments.apply(range);
 
         Map<String, Integer> byStatus = new TreeMap<>();
         for (AppointmentInfo a : list) byStatus.merge(a.status(), 1, Integer::sum);
@@ -84,9 +98,8 @@ public class ReportService {
     }
 
     private ReportResult lowStock() {      // current state, so no date range
-        List<List<Object>> rows = stock.findAll().stream()
-                .filter(StockLine::isLow)
-                .map(s -> List.<Object>of(s.medicationName(), s.quantity(), s.reorderThreshold()))
+        List<List<Object>> rows = lowStockMedications().stream()
+                .map(m -> List.<Object>of(m.getName(), m.getQuantityInStock(), m.getReorderLevel()))
                 .toList();
         return new ReportResult("Low-stock medication",
                 List.of("Medication", "In stock", "Reorder at"), rows,
@@ -95,7 +108,7 @@ public class ReportService {
 
     private ReportResult doctorSchedule(DateRange range) {
         Map<String, Long> countByDoctor = new HashMap<>();
-        for (AppointmentInfo a : appointments.findBetween(range))
+        for (AppointmentInfo a : appointments.apply(range))
             countByDoctor.merge(a.doctorId(), 1L, Long::sum);
 
         List<List<Object>> rows = users.findAll().stream()
@@ -114,31 +127,39 @@ public class ReportService {
 
     // ---------- dashboard ----------
 
+    /** Recalculated from real data every time it is called. */
     public DashboardSnapshot dashboard() {
         DateRange today = DateRange.today(clock);
-        List<AppointmentInfo> todays = appointments.findBetween(today);
+        List<AppointmentInfo> todays = appointments.apply(today);
         List<Invoice> all = invoices.findAll();
 
         BigDecimal outstanding = all.stream()
-                .filter(i -> i.getStatus() != InvoiceStatus.PAID)
+                .filter(i -> i.getStatus() != InvoiceStatusEnum.PAID)
                 .map(Invoice::getRemainingBalance)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         return new DashboardSnapshot(
                 patients.count(),
                 todays.size(),
-                queue.waitingCount(),
+                waitingCount.getAsInt(),
                 countStatus(todays, "COMPLETED"),
                 countStatus(todays, "CANCELLED"),
                 total(paymentsIn(all, today)),
                 outstanding,
-                stock.findAll().stream().filter(StockLine::isLow).toList(),
+                lowStockMedications(),
                 todays.stream().sorted(Comparator.comparing(AppointmentInfo::time)).toList(),
                 LocalDateTime.now(clock));
     }
 
     // ---------- helpers ----------
 
+    private List<Medication> lowStockMedications() {
+        return medications.findAll().stream()
+                .filter(m -> m.isActive() && m.isLowStock())
+                .toList();
+    }
+
+    /** Payments actually received inside the range (cash basis). */
     private List<Payment> paymentsIn(List<Invoice> list, DateRange range) {
         return list.stream()
                 .flatMap(i -> i.getPayments().stream())

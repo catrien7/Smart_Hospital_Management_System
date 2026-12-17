@@ -11,6 +11,7 @@ package com.mycompany.smarthospitalmanagmentsystem.report.reportGUI;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import com.mycompany.smarthospitalmanagmentsystem.domain.pharmacy.Medication;
 
 public record DashboardSnapshot(
         int registeredPatients,
@@ -20,6 +21,6 @@ public record DashboardSnapshot(
         int cancelledToday,
         BigDecimal revenueToday,
         BigDecimal outstandingBalance,
-        List<StockLine> lowStock,
+        List<Medication> lowStock,
         List<AppointmentInfo> todaysSchedule,
         LocalDateTime generatedAt) {}

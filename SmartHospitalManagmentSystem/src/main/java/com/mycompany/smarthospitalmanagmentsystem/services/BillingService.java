@@ -22,7 +22,7 @@ import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
-import com.mycompany.smarthospitalmanagmentsystem.util.repositories.InvoiceRepository;
+import com.mycompany.smarthospitalmanagmentsystem.repository.InvoiceRepository;
 import billing.*;
 
 

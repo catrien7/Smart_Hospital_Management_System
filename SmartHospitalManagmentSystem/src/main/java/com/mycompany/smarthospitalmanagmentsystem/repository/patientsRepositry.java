@@ -1,4 +1,5 @@
 package com.mycompany.smarthospitalmanagmentsystem.repository;
+
 import java.util.HashMap;
 import java.util.Collections;
 import com.mycompany.smarthospitalmanagmentsystem.DataPreservation.FileHandler;
@@ -7,44 +8,53 @@ import com.mycompany.smarthospitalmanagmentsystem.validation.GenerateID;
 import com.mycompany.smarthospitalmanagmentsystem.people.Patient.Patient;
 
 public class patientsRepositry {
-private HashMap<Integer,Patient>patients;    
 
-private Storage<HashMap<Integer, Patient>> Patientstorage = new FileHandler<>();
+    private HashMap<Integer, Patient> patients;
 
-public boolean addPatient(Patient p){
-  if(doesExist(p)){return false;}
-  patients.put(p.getPatientid(),p);
-  savePatients();
-  return true;  
-  }
-public void deletePatient(int id){
-    patients.remove(id);
-    savePatients();
-}
+    private Storage<HashMap<Integer, Patient>> Patientstorage = new FileHandler<>();
 
-public Boolean doesExist(int id) {
+    public boolean addPatient(Patient p) {
+        if (doesExist(p)) {
+            return false;
+        }
+        patients.put(p.getPatientid(), p);
+        savePatients();
+        return true;
+    }
+
+    public void deletePatient(int id) {
+        patients.remove(id);
+        savePatients();
+    }
+
+    public Boolean doesExist(int id) {
         return patients.containsKey(id);
     }
 
-public Boolean doesExist(Patient p) {
+    public Boolean doesExist(Patient p) {
         return patients.containsValue(p);
     }
 
-public void loadPatients(){
-  HashMap<Integer,Patient>loaded=Patientstorage.load("patients.ser");
-    if(loaded==null){
-        patients=new HashMap<>();
-    }
-    else{patients=loaded;} 
-    if (!patients.isEmpty()) {
-     int maxKey=Collections.max(patients.keySet());
-     GenerateID.setNumOfPatients(maxKey);
-    }
-    
-}   
+    public void loadPatients() {
+        HashMap<Integer, Patient> loaded = Patientstorage.load("patients.ser");
+        if (loaded == null) {
+            patients = new HashMap<>();
+        } else {
+            patients = loaded;
+        }
+        if (!patients.isEmpty()) {
+            int maxKey = Collections.max(patients.keySet());
+            GenerateID.setNumOfPatients(maxKey);
+        }
 
-public void savePatients(){
-Patientstorage.save(patients,"patients.ser");
-}
+    }
+
+    public void savePatients() {
+        Patientstorage.save(patients, "patients.ser");
+    }
+
+    public int count() {
+        return patients.size();
+    }
 
 }
