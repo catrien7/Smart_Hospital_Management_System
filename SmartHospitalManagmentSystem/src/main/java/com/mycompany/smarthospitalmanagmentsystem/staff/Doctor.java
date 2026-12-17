@@ -2,14 +2,15 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package staff;
+package com.mycompany.smarthospitalmanagmentsystem.staff;
 
+import com.mycompany.smarthospitalmanagmentsystem.util.WorkingHours;
+import com.mycompany.smarthospitalmanagmentsystem.util.Role;
 import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.util.EnumMap;
 import java.util.Map;
-import util.*;
 
 /**
  *
@@ -34,6 +35,7 @@ public class Doctor extends User {
         this.slotMinutes = slotMinutes;
     }
 
+    @Override
     public Doctor copy() {
         Doctor c = new Doctor(getId(), getFullName(), getUsername(), getPasswordHash(),
                 getPhone(), getEmail(), departmentId, specialty, consultationFee, slotMinutes);

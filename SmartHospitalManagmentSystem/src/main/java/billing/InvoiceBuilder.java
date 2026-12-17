@@ -9,12 +9,13 @@ package billing;
  * @author youssra67
  */
 
-import util.errors.InvoiceError;
+import com.mycompany.smarthospitalmanagmentsystem.util.IdGenerator;
+import com.mycompany.smarthospitalmanagmentsystem.util.Result;
+import com.mycompany.smarthospitalmanagmentsystem.util.errors.InvoiceError;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import util.*;
 import billing.discount.*;
 
 

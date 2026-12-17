@@ -2,12 +2,16 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package services;
+package com.mycompany.smarthospitalmanagmentsystem.services;
 
 /**
  *
  * @author youssra67
  */
+import com.mycompany.smarthospitalmanagmentsystem.util.errors.PaymentError;
+import com.mycompany.smarthospitalmanagmentsystem.util.errors.InvoiceError;
+import com.mycompany.smarthospitalmanagmentsystem.util.IdGenerator;
+import com.mycompany.smarthospitalmanagmentsystem.util.Result;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
@@ -15,12 +19,10 @@ import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
-import util.*;
-import util.repositories.InvoiceRepository;
+import com.mycompany.smarthospitalmanagmentsystem.util.repositories.InvoiceRepository;
 import billing.discount.*;
 import billing.invoiceState.*;
 import billing.*;
-import util.errors.*;
 
 
 

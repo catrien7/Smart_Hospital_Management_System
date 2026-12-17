@@ -2,11 +2,12 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package services;
+package com.mycompany.smarthospitalmanagmentsystem.services;
 
-import util.errors.DepartmentServiceError;
-import staff.Department;
-import util.*;
+import com.mycompany.smarthospitalmanagmentsystem.util.IdGenerator;
+import com.mycompany.smarthospitalmanagmentsystem.util.Result;
+import com.mycompany.smarthospitalmanagmentsystem.util.errors.DepartmentServiceError;
+import com.mycompany.smarthospitalmanagmentsystem.staff.Department;
 import java.util.Optional;
 import java.util.Comparator;
 import java.util.List;

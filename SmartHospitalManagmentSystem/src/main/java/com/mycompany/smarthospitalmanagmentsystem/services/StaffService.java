@@ -2,17 +2,24 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package services;
+package com.mycompany.smarthospitalmanagmentsystem.services;
 
+import com.mycompany.smarthospitalmanagmentsystem.util.errors.ErrorCode;
+import com.mycompany.smarthospitalmanagmentsystem.util.errors.StaffError;
+import com.mycompany.smarthospitalmanagmentsystem.util.IdGenerator;
+import com.mycompany.smarthospitalmanagmentsystem.util.WorkingHours;
+import com.mycompany.smarthospitalmanagmentsystem.util.PasswordHasher;
+import com.mycompany.smarthospitalmanagmentsystem.util.Result;
+import com.mycompany.smarthospitalmanagmentsystem.util.Role;
+import com.mycompany.smarthospitalmanagmentsystem.staff.Doctor;
+import com.mycompany.smarthospitalmanagmentsystem.staff.DoctorDetails;
+import com.mycompany.smarthospitalmanagmentsystem.staff.User;
 import java.util.Optional;
 import java.util.List;
-import java.math.BigDecimal;
+import java.util.Comparator;
 import java.time.DayOfWeek;
 import java.time.LocalTime;
-import java.util.Comparator;
-import util.*;
-import staff.*;
-import util.errors.*;
+
 
 /**
  *
@@ -25,7 +32,13 @@ public class StaffService {
     private final PasswordHasher hasher;
     private final IdGenerator ids;
 
-    // constructor as in DoctorService
+    public StaffService(UserRepository users, DepartmentRepository departments,
+                        PasswordHasher hasher, IdGenerator ids) {
+        this.users = users;
+        this.departments = departments;
+        this.hasher = hasher;
+        this.ids = ids;
+    }
     // ---------- any role ----------
     public Result<User> addStaff(String fullName, String username, String password,
             String phone, String email, Role role,
@@ -195,5 +208,10 @@ public class StaffService {
 
     private boolean isBlank(String s) {
         return s == null || s.isBlank();
+    }
+    private List<User> sorted(List<User> list) {
+        return list.stream()
+                .sorted(Comparator.comparing(User::getFullName, String.CASE_INSENSITIVE_ORDER))
+                .toList();
     }
 }
