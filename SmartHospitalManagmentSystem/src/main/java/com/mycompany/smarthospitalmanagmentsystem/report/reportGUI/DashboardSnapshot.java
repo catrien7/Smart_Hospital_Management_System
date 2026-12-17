@@ -8,6 +8,18 @@ package com.mycompany.smarthospitalmanagmentsystem.report.reportGUI;
  *
  * @author youssra67
  */
-public class DashboardSnapshot {
-    
-}
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
+
+public record DashboardSnapshot(
+        int registeredPatients,
+        int todaysAppointments,
+        int waitingPatients,
+        int completedToday,
+        int cancelledToday,
+        BigDecimal revenueToday,
+        BigDecimal outstandingBalance,
+        List<StockLine> lowStock,
+        List<AppointmentInfo> todaysSchedule,
+        LocalDateTime generatedAt) {}

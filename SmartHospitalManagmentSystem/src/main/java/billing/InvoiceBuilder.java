@@ -9,6 +9,8 @@ package billing;
  * @author youssra67
  */
 
+import com.mycompany.smarthospitalmanagmentsystem.billing.discount.DiscountStrategy;
+import com.mycompany.smarthospitalmanagmentsystem.billing.discount.NoDiscount;
 import com.mycompany.smarthospitalmanagmentsystem.util.IdGenerator;
 import com.mycompany.smarthospitalmanagmentsystem.util.Result;
 import com.mycompany.smarthospitalmanagmentsystem.util.errors.InvoiceError;
@@ -16,7 +18,6 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import billing.discount.*;
 
 
 public class InvoiceBuilder {

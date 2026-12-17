@@ -8,8 +8,11 @@ package billing;
  *
  * @author youssra67
  */
-import billing.invoiceState.InvoiceStatusEnum;
-import billing.discount.DiscountStrategy;
+import com.mycompany.smarthospitalmanagmentsystem.billing.discount.NoDiscount;
+import com.mycompany.smarthospitalmanagmentsystem.billing.invoiceState.InvoiceState;
+import com.mycompany.smarthospitalmanagmentsystem.billing.invoiceState.UnpaidState;
+import com.mycompany.smarthospitalmanagmentsystem.billing.invoiceState.InvoiceStatusEnum;
+import com.mycompany.smarthospitalmanagmentsystem.billing.discount.DiscountStrategy;
 import java.io.Serial;
 import java.io.Serializable;
 import java.math.BigDecimal;
@@ -19,8 +22,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
-import billing.invoiceState.*;
-import billing.discount.*;
 
 public class Invoice implements Serializable {
 
