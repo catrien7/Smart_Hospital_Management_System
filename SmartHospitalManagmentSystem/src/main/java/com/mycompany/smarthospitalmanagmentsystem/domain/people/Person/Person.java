@@ -1,4 +1,4 @@
-package com.mycompany.smarthospitalmanagmentsystem.people.Person;
+package com.mycompany.smarthospitalmanagmentsystem.domain.people.Person;
 
 import java.io.Serializable;
 

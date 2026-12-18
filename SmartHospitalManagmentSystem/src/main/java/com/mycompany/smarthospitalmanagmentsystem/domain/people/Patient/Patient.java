@@ -1,6 +1,6 @@
-package com.mycompany.smarthospitalmanagmentsystem.people.Patient;
+package com.mycompany.smarthospitalmanagmentsystem.domain.people.Patient;
+import com.mycompany.smarthospitalmanagmentsystem.domain.people.Person.*;
 import com.mycompany.smarthospitalmanagmentsystem.validation.GenerateID;
-import com.mycompany.smarthospitalmanagmentsystem.people.Person.*;
 
 public class Patient extends Person {
     private int Patientid;

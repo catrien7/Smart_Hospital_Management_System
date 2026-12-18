@@ -1,11 +1,11 @@
-package com.mycompany.smarthospitalmanagmentsystem.service;
+package com.mycompany.smarthospitalmanagmentsystem.services;
 
 import com.mycompany.smarthospitalmanagmentsystem.util.Result;
+import com.mycompany.smarthospitalmanagmentsystem.util.errors.InventoryServiceError;
 import com.mycompany.smarthospitalmanagmentsystem.domain.pharmacy.Medication;
 import com.mycompany.smarthospitalmanagmentsystem.repository.MedicationRepository;
 
 import java.util.List;
-import java.util.Optional;
 
 public class InventoryService {
 
@@ -15,6 +15,7 @@ public class InventoryService {
         this.medicationRepository = medicationRepository;
     }
 
+    // 1. Add medication
     public Result<Medication> addMedication(
             String medicationId,
             String name,
@@ -43,41 +44,43 @@ public class InventoryService {
 
             if (medicationRepository.findById(
                     medication.getMedicationId()).isPresent()) {
-                return Result.failure("Medication ID already exists.");
+
+                return Result.fail(
+                        InventoryServiceError.DUPLICATE_MEDICATION_ID);
             }
 
             medicationRepository.save(medication);
 
-            return Result.success(medication);
+            return Result.ok(medication);
 
         } catch (IllegalArgumentException ex) {
-            return Result.failure(ex.getMessage());
+            return Result.fail(
+                    InventoryServiceError.INVALID_MEDICATION_DATA);
         }
     }
 
+    // 2. Get medication by ID
     public Result<Medication> getMedicationById(String medicationId) {
 
         if (medicationId == null || medicationId.isBlank()) {
-            return Result.failure("Medication ID cannot be empty.");
+            return Result.fail(
+                    InventoryServiceError.INVALID_MEDICATION_ID);
         }
 
-        Optional<Medication> medication =
-                medicationRepository.findById(medicationId.trim());
-
-        if (medication.isEmpty()) {
-            return Result.failure("Medication not found.");
-        }
-
-        return Result.success(medication.get());
+        return medicationRepository.findById(medicationId.trim())
+                .map(Result::ok)
+                .orElseGet(() ->
+                        Result.fail(
+                                InventoryServiceError.MEDICATION_NOT_FOUND));
     }
 
+    // 3. Get all medications
     public Result<List<Medication>> getAllMedications() {
 
-        List<Medication> medications = medicationRepository.findAll();
-
-        return Result.success(medications);
+        return Result.ok(medicationRepository.findAll());
     }
 
+    // 4. Update stock
     public Result<Medication> updateStock(
             String medicationId,
             int quantityChange) {
@@ -85,15 +88,16 @@ public class InventoryService {
         Result<Medication> searchResult =
                 getMedicationById(medicationId);
 
-        if (!searchResult.isSuccess()) {
-            return Result.failure(searchResult.getErrorMessage());
+        if (!searchResult.isOk()) {
+            return Result.fail(searchResult.getError());
         }
 
         if (quantityChange == 0) {
-            return Result.failure("Stock change cannot be zero.");
+            return Result.fail(
+                    InventoryServiceError.INVALID_STOCK_CHANGE);
         }
 
-        Medication medication = searchResult.getData();
+        Medication medication = searchResult.getValue();
 
         try {
             int newQuantity = Math.addExact(
@@ -102,9 +106,8 @@ public class InventoryService {
             );
 
             if (newQuantity < 0) {
-                return Result.failure(
-                        "Insufficient stock. Stock cannot become negative."
-                );
+                return Result.fail(
+                        InventoryServiceError.INSUFFICIENT_STOCK);
             }
 
             Medication updatedMedication =
@@ -112,13 +115,18 @@ public class InventoryService {
 
             medicationRepository.save(updatedMedication);
 
-            return Result.success(updatedMedication);
+            return Result.ok(updatedMedication);
 
         } catch (ArithmeticException ex) {
-            return Result.failure("Stock quantity is too large.");
+            return Result.fail(
+                    InventoryServiceError.STOCK_OVERFLOW);
+        } catch (IllegalArgumentException ex) {
+            return Result.fail(
+                    InventoryServiceError.INVALID_MEDICATION_DATA);
         }
     }
 
+    // 5. Get low-stock medications
     public Result<List<Medication>> getLowStockMedications() {
 
         List<Medication> lowStockMedications =
@@ -127,35 +135,41 @@ public class InventoryService {
                         .filter(Medication::isLowStock)
                         .toList();
 
-        return Result.success(lowStockMedications);
+        return Result.ok(lowStockMedications);
     }
 
+    // 6. Check medication availability
     public Result<Boolean> checkAvailability(
             String medicationId,
             int requestedQuantity) {
 
         if (requestedQuantity <= 0) {
-            return Result.failure(
-                    "Requested quantity must be greater than zero."
-            );
+            return Result.fail(
+                    InventoryServiceError.INVALID_QUANTITY);
         }
 
         Result<Medication> searchResult =
                 getMedicationById(medicationId);
 
-        if (!searchResult.isSuccess()) {
-            return Result.failure(searchResult.getErrorMessage());
+        if (!searchResult.isOk()) {
+            return Result.fail(searchResult.getError());
         }
 
-        Medication medication = searchResult.getData();
+        Medication medication = searchResult.getValue();
 
         if (!medication.isActive()) {
-            return Result.failure("Medication is currently inactive.");
+            return Result.fail(
+                    InventoryServiceError.INACTIVE_MEDICATION);
         }
 
         boolean available =
                 medication.getQuantityInStock() >= requestedQuantity;
 
-        return Result.success(available);
+        return Result.ok(available);
+    }
+
+    // 7. Restore medication snapshot (used by Memento rollback)
+    void restoreMedicationSnapshot(Medication medication) {
+        medicationRepository.save(medication);
     }
 }

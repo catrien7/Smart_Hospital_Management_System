@@ -4,8 +4,8 @@ import java.util.HashMap;
 import java.util.Collections;
 import com.mycompany.smarthospitalmanagmentsystem.DataPreservation.FileHandler;
 import com.mycompany.smarthospitalmanagmentsystem.DataPreservation.Storage;
+import com.mycompany.smarthospitalmanagmentsystem.domain.people.Patient.Patient;
 import com.mycompany.smarthospitalmanagmentsystem.validation.GenerateID;
-import com.mycompany.smarthospitalmanagmentsystem.people.Patient.Patient;
 
 public class patientsRepositry {
 

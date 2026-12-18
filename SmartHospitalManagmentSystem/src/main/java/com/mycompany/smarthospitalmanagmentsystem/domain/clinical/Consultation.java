@@ -30,7 +30,7 @@ public class Consultation implements Serializable {
             String chiefComplaint,
             String notes,
             VitalSigns vitalSigns,
-            ConsultationStatus staus) {
+            ConsultationStatus status) {
 
         this.consultationId =
                 Validator.requiredText(consultationId, "Consultation ID");
@@ -53,7 +53,8 @@ public class Consultation implements Serializable {
         this.notes = notes == null ? "" : notes.trim();
 
         this.vitalSigns = vitalSigns;
-        this.status = ConsultationStatus.IN_PROGRESS;
+        this.status = Objects.requireNonNull(
+        status, "Consultation status cannot be null.");
     }
 
 

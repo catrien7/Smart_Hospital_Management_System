@@ -8,9 +8,8 @@ package com.mycompany.smarthospitalmanagmentsystem.services;
  *
  * @author youssra67
  */
-import com.mycompany.smarthospitalmanagmentsystem.billing.discount.PercentageDiscount;
-import com.mycompany.smarthospitalmanagmentsystem.billing.discount.DiscountStrategy;
-import com.mycompany.smarthospitalmanagmentsystem.billing.invoiceState.InvoiceStatusEnum;
+import com.mycompany.smarthospitalmanagmentsystem.billing.discount.*;
+import com.mycompany.smarthospitalmanagmentsystem.billing.invoiceState.*;
 import com.mycompany.smarthospitalmanagmentsystem.util.errors.PaymentError;
 import com.mycompany.smarthospitalmanagmentsystem.util.errors.InvoiceError;
 import com.mycompany.smarthospitalmanagmentsystem.util.IdGenerator;
@@ -23,7 +22,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import com.mycompany.smarthospitalmanagmentsystem.repository.InvoiceRepository;
-import billing.*;
+import com.mycompany.smarthospitalmanagmentsystem.billing.billingDomain.*;;
 
 
 

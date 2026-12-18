@@ -46,14 +46,12 @@ public class Medication implements Serializable {
         this.frequency = Validator.requiredText(
                 frequency, "Frequency");
 
+        if (!Double.isFinite(unitPrice) || unitPrice < 0) {
+             throw new IllegalArgumentException(
+                    "Unit price must be finite and cannot be negative.");
+            }
+        this.unitPrice = unitPrice;
 
-        this.unitPrice = Objects.requireNonNull(
-                unitPrice, "Unit price cannot be null");
-
-       if (!Double.isFinite(unitPrice) || unitPrice < 0) {
-            throw new IllegalArgumentException(
-                  "Unit price must be finite and cannot be negative.");
-        }
 
         if (quantityInStock < 0) {
             throw new IllegalArgumentException(
