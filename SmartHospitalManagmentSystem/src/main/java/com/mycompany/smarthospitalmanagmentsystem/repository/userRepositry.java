@@ -3,17 +3,17 @@ package com.mycompany.smarthospitalmanagmentsystem.repository;
 import java.util.HashMap;
 import com.mycompany.smarthospitalmanagmentsystem.DataPreservation.FileHandler;
 import com.mycompany.smarthospitalmanagmentsystem.DataPreservation.Storage;
-import com.mycompany.smarthospitalmanagmentsystem.Users.Users;
+import com.mycompany.smarthospitalmanagmentsystem.Users.User;
 
 public class userRepositry {
     
-private HashMap<String,Users>users;    
+private HashMap<String,User>users;    
 
-private Storage<HashMap<String,Users>>usersStorage = new FileHandler<>();
+private Storage<HashMap<String,User>>usersStorage = new FileHandler<>();
 
-public boolean addUser(Users user){
+public boolean addUser(User user){
   if(doesExist(user)){return false;}
-  users.put(user.getUserName(),user);
+  users.put(user.getUsername(),user);
   saveUsers();
   return true;  
   }
@@ -26,15 +26,15 @@ public Boolean doesExist(String userName) {
         return users.containsKey(userName);
     }
 
-public Boolean doesExist(Users user) {
+public Boolean doesExist(User user) {
         return users.containsValue(user);
     }
-public Users FindByUserName(String userName) {
+public User FindByUserName(String userName) {
         return users.get(userName);
     }
 
 public void loadUsers(){
-    HashMap<String,Users>loaded=usersStorage.load("users.ser");
+    HashMap<String,User>loaded=usersStorage.load("users.ser");
     if(loaded==null){
         users=new HashMap<>();
     }
