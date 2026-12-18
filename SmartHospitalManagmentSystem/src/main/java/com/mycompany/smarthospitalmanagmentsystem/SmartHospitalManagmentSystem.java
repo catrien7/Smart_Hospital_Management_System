@@ -1,16 +1,17 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- */
-
 package com.mycompany.smarthospitalmanagmentsystem;
 
-/**
- *
- * @author youssra67
- */
+import com.mycompany.smarthospitalmanagmentsystem.gui.common.MainFrame;
+
+import javax.swing.SwingUtilities;
+
 public class SmartHospitalManagmentSystem {
 
     public static void main(String[] args) {
-        System.out.println("Hello World!");
+
+        SwingUtilities.invokeLater(() -> {
+
+            new MainFrame();
+
+        });
     }
 }
