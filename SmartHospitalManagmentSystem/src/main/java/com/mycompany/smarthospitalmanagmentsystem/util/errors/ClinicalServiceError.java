@@ -11,7 +11,8 @@ public enum ClinicalServiceError implements ErrorCode {
     MEDICAL_RECORD_NOT_FOUND("Medical record not found."),
     TEST_REQUEST_ALREADY_EXISTS("Test request ID already exists."),
     PRESCRIPTION_ALREADY_EXISTS("Prescription ID already exists."),
-    INVALID_DATA("Invalid clinical data.");
+    INVALID_DATA("Invalid clinical data."),
+    ACCESS_DENIED("You do not have permission to access this medical record.");
 
     private final String message;
 
