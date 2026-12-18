@@ -7,7 +7,7 @@ import com.mycompany.smarthospitalmanagmentsystem.validation.Validator;
 public class MedicalRecord {
 
 private final String recordId; 
-private final String patientID;
+private final String patientId;
 private final List<String> allergies;
 private final List<String> chronicConditions;  
 private final String medicalNotes;
@@ -40,7 +40,7 @@ public MedicalRecord(
 
 
   this.recordId =Validator.requiredText(recordId,"Record ID");
-  this.patientID = Validator.requiredText(patientID,"patient ID");
+  this.patientId = Validator.requiredText(patientID,"patient ID");
   this.allergies = Validator.validatedTextList(allergies, "allergies");
   this.chronicConditions = Validator.validatedTextList(chronicConditions, "chronic conditions"); 
   this.medicalNotes = Validator.requiredText(medicalNotes,"medical notes");
@@ -65,8 +65,8 @@ public String getRecordId() {
 }
 
 
-public String getPatientID() {
-  return patientID;
+public String getPatientId() {
+  return patientId;
 }
 
 
@@ -104,7 +104,7 @@ public MedicalRecord updateMedicalRecord(
 
     return new MedicalRecord(
             recordId,
-            patientID,
+            patientId,
             updatedAllergies,
             updatedChronicConditions,
             updatedMedicalNotes,
