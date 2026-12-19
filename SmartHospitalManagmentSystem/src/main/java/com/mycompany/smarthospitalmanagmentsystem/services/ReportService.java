@@ -4,6 +4,8 @@
  */
 package com.mycompany.smarthospitalmanagmentsystem.services;
 
+import com.mycompany.smarthospitalmanagmentsystem.billing.Payment;
+import com.mycompany.smarthospitalmanagmentsystem.billing.Invoice;
 import com.mycompany.smarthospitalmanagmentsystem.repository.InvoiceRepository;
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -22,7 +24,6 @@ import com.mycompany.smarthospitalmanagmentsystem.billing.invoiceState.InvoiceSt
 
 import java.util.function.*;
 import java.util.List;
-import billing.*;
 
 /**
  *

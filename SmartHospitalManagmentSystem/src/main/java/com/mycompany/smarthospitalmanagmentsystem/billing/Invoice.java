@@ -2,12 +2,14 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package billing;
+package com.mycompany.smarthospitalmanagmentsystem.billing;
 
 /**
  *
  * @author youssra67
  */
+import com.mycompany.smarthospitalmanagmentsystem.billing.InvoiceItem;
+import com.mycompany.smarthospitalmanagmentsystem.billing.Payment;
 import com.mycompany.smarthospitalmanagmentsystem.billing.discount.NoDiscount;
 import com.mycompany.smarthospitalmanagmentsystem.billing.invoiceState.InvoiceState;
 import com.mycompany.smarthospitalmanagmentsystem.billing.invoiceState.UnpaidState;

@@ -4,7 +4,7 @@
  */
 package com.mycompany.smarthospitalmanagmentsystem.repository;
 
-import billing.Invoice;
+import com.mycompany.smarthospitalmanagmentsystem.billing.Invoice;
 import java.util.List;
 import java.util.Optional;
 

@@ -8,6 +8,11 @@ package com.mycompany.smarthospitalmanagmentsystem.services;
  *
  * @author youssra67
  */
+import com.mycompany.smarthospitalmanagmentsystem.billing.PaymentMethod;
+import com.mycompany.smarthospitalmanagmentsystem.billing.InvoiceItem;
+import com.mycompany.smarthospitalmanagmentsystem.billing.Payment;
+import com.mycompany.smarthospitalmanagmentsystem.billing.Invoice;
+import com.mycompany.smarthospitalmanagmentsystem.billing.InvoiceBuilder;
 import com.mycompany.smarthospitalmanagmentsystem.billing.discount.PercentageDiscount;
 import com.mycompany.smarthospitalmanagmentsystem.billing.discount.DiscountStrategy;
 import com.mycompany.smarthospitalmanagmentsystem.billing.invoiceState.InvoiceStatusEnum;
@@ -23,7 +28,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import com.mycompany.smarthospitalmanagmentsystem.repository.InvoiceRepository;
-import billing.*;
 
 
 

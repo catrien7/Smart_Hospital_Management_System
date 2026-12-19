@@ -18,45 +18,18 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-public class FileDepartmentRepository implements DepartmentRepository {
-    private final Storage<HashMap<String, Department>> storage;
-    private final String fileName;
-    private final Map<String, Department> departments = new LinkedHashMap<>();
-
+public class FileDepartmentRepository extends FileRepository<Department> implements DepartmentRepository {
     public FileDepartmentRepository(Storage<HashMap<String, Department>> storage, String fileName) {
-        this.storage = storage;
-        this.fileName = fileName;
-        HashMap<String, Department> loaded = storage.load(fileName);
-        if (loaded != null) departments.putAll(loaded);
+        super(storage, fileName);
     }
 
-    @Override
-    public synchronized void save(Department department) {
-        Department previous = departments.put(department.getId(), department);
-        try {
-            storage.save(new LinkedHashMap<>(departments), fileName);
-        } catch (StorageException e) {
-            if (previous == null) departments.remove(department.getId());
-            else departments.put(department.getId(), previous);
-            throw e;
-        }
-    }
+    @Override public void save(Department d)                { put(d.getId(), d); }
+    @Override public Optional<Department> findById(String id){ return get(id); }
+    @Override public List<Department> findAll()             { return all(); }
 
-    @Override
-    public synchronized Optional<Department> findById(String id) {
-        return Optional.ofNullable(departments.get(id));
-    }
-
-    @Override
-    public synchronized List<Department> findAll() {
-        return List.copyOf(departments.values());
-    }
-
-    @Override
-    public synchronized boolean existsByName(String name) {
+    @Override public boolean existsByName(String name) {
         if (name == null) return false;
         String wanted = name.trim();
-        return departments.values().stream()
-                .anyMatch(d -> d.getName().equalsIgnoreCase(wanted));
+        return all().stream().anyMatch(d -> d.getName().equalsIgnoreCase(wanted));
     }
 }

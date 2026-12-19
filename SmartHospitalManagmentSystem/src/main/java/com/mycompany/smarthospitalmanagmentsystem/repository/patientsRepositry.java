@@ -1,60 +1,44 @@
 package com.mycompany.smarthospitalmanagmentsystem.repository;
 
 import java.util.HashMap;
-import java.util.Collections;
 import com.mycompany.smarthospitalmanagmentsystem.DataPreservation.FileHandler;
 import com.mycompany.smarthospitalmanagmentsystem.DataPreservation.Storage;
-import com.mycompany.smarthospitalmanagmentsystem.validation.GenerateID;
 import com.mycompany.smarthospitalmanagmentsystem.people.Patient.Patient;
 
 public class patientsRepositry {
 
-    private HashMap<Integer, Patient> patients;
+    private static final String FILE = "data/patients.ser";
 
-    private Storage<HashMap<Integer, Patient>> Patientstorage = new FileHandler<>();
+    private HashMap<String, Patient> patients = new HashMap<>();   
+
+    private final Storage<HashMap<String, Patient>> patientStorage = new FileHandler<>();
 
     public boolean addPatient(Patient p) {
-        if (doesExist(p)) {
-            return false;
-        }
-        patients.put(p.getPatientid(), p);
+        if (doesExist(p.getPatientId())) return false;
+        patients.put(p.getPatientId(), p);
         savePatients();
         return true;
     }
 
-    public void deletePatient(int id) {
+    public void deletePatient(String id) {
         patients.remove(id);
         savePatients();
     }
 
-    public Boolean doesExist(int id) {
+    public Boolean doesExist(String id) {
         return patients.containsKey(id);
     }
 
-    public Boolean doesExist(Patient p) {
-        return patients.containsValue(p);
-    }
-
     public void loadPatients() {
-        HashMap<Integer, Patient> loaded = Patientstorage.load("patients.ser");
-        if (loaded == null) {
-            patients = new HashMap<>();
-        } else {
-            patients = loaded;
-        }
-        if (!patients.isEmpty()) {
-            int maxKey = Collections.max(patients.keySet());
-            GenerateID.setNumOfPatients(maxKey);
-        }
-
+        HashMap<String, Patient> loaded = patientStorage.load(FILE);
+        patients = (loaded == null) ? new HashMap<>() : loaded;
     }
 
     public void savePatients() {
-        Patientstorage.save(patients, "patients.ser");
+        patientStorage.save(patients, FILE);
     }
 
     public int count() {
         return patients.size();
     }
-
 }
