@@ -4,6 +4,7 @@ import com.mycompany.smarthospitalmanagmentsystem.domain.clinical.Consultation;
 import com.mycompany.smarthospitalmanagmentsystem.facade.ClinicalPharmacyFacade;
 import com.mycompany.smarthospitalmanagmentsystem.gui.clinical.ConsultationPanel;
 import com.mycompany.smarthospitalmanagmentsystem.gui.clinical.ConsultationWorkspacePanel;
+import com.mycompany.smarthospitalmanagmentsystem.gui.pharmacy.PharmacyPanel;
 import com.mycompany.smarthospitalmanagmentsystem.gui.theme.Theme;
 import com.mycompany.smarthospitalmanagmentsystem.gui.theme.UIConstants;
 import com.mycompany.smarthospitalmanagmentsystem.staff.User;
@@ -162,7 +163,7 @@ public class MainFrame extends JFrame {
 
         addPlaceholderPage("Queue");
 
-        addPlaceholderPage("Pharmacy");
+        addPage("Pharmacy", new PharmacyPanel(clinicalFacade));
 
         addPlaceholderPage("Staff");
 

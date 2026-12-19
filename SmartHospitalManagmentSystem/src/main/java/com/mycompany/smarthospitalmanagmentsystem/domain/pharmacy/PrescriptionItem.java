@@ -85,6 +85,11 @@ public class PrescriptionItem implements Serializable {
         return quantityDispensed == quantityPrescribed;
     }
 
+    @Override
+    public String toString() {
+        return medicationId + " | " + dosage + " | remaining: " + getRemainingQuantity();
+    }
+
     public PrescriptionItem withDispensedQuantity(int newQuantity) {
         return new PrescriptionItem(
                 medicationId,
