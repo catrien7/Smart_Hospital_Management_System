@@ -12,7 +12,6 @@ import com.mycompany.smarthospitalmanagmentsystem.billing.billingDomain.Invoice;
 import com.mycompany.smarthospitalmanagmentsystem.billing.billingDomain.InvoiceItem;
 import com.mycompany.smarthospitalmanagmentsystem.billing.billingDomain.Payment;
 import com.mycompany.smarthospitalmanagmentsystem.billing.billingDomain.PaymentMethod;
-import com.mycompany.smarthospitalmanagmentsystem.billing.discount.*;
 import com.mycompany.smarthospitalmanagmentsystem.billing.discount.DiscountStrategy;
 import com.mycompany.smarthospitalmanagmentsystem.services.BillingService;
 import com.mycompany.smarthospitalmanagmentsystem.util.Result;
