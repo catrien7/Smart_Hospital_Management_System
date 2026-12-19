@@ -25,10 +25,10 @@ public class QueueEntry implements Serializable {
 
     public QueueEntry(String token, String patientId, String appointmentId, String doctorId, Priority priority) {
 
-        this.token = requireText(token, "Token");
-        this.patientId = requireText(patientId, "Patient ID");
-        this.appointmentId = requireText(appointmentId, "Appointment ID");
-        this.doctorId = requireText(doctorId, "Doctor ID");
+        this.token = Validator.requireText(token, "Token");
+        this.patientId = Validator.requireText(patientId, "Patient ID");
+        this.appointmentId = Validator.requireText(appointmentId, "Appointment ID");
+        this.doctorId = Validator.requireText(doctorId, "Doctor ID");
         this.priority = Objects.requireNonNull(priority);
 
         this.arrivalTime = LocalDateTime.now();
