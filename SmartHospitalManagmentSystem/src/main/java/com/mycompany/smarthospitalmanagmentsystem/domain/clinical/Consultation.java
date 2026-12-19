@@ -19,7 +19,8 @@ public class Consultation implements Serializable {
     private final String chiefComplaint;
     private final String notes;
     private final VitalSigns vitalSigns;
-
+    private final ConsultationStatus status;
+    
     public Consultation(
             String consultationId,
             String appointmentId,
@@ -28,7 +29,8 @@ public class Consultation implements Serializable {
             LocalDateTime consultationDate,
             String chiefComplaint,
             String notes,
-            VitalSigns vitalSigns) {
+            VitalSigns vitalSigns,
+            ConsultationStatus status) {
 
         this.consultationId =
                 Validator.requiredText(consultationId, "Consultation ID");
@@ -51,6 +53,8 @@ public class Consultation implements Serializable {
         this.notes = notes == null ? "" : notes.trim();
 
         this.vitalSigns = vitalSigns;
+        this.status = Objects.requireNonNull(
+        status, "Consultation status cannot be null.");
     }
 
 
@@ -85,6 +89,23 @@ public class Consultation implements Serializable {
     public VitalSigns getVitalSigns() {
       return vitalSigns;
     }
+
+    public ConsultationStatus getStatus() {
+    return status;
+    }
+    public Consultation withStatus(ConsultationStatus newStatus) {
+    return new Consultation(
+            consultationId,
+            appointmentId,
+            patientId,
+            doctorId,
+            consultationDate,
+            chiefComplaint,
+            notes,
+            vitalSigns,
+            newStatus
+    );
+}
 
     
 }

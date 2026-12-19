@@ -1,6 +1,6 @@
-package com.mycompany.smarthospitalmanagmentsystem.people.Patient;
+package com.mycompany.smarthospitalmanagmentsystem.domain.people.Patient;
 
-import com.mycompany.smarthospitalmanagmentsystem.people.Person.*;
+import com.mycompany.smarthospitalmanagmentsystem.domain.people.Person.*;
 import java.util.Objects;
 
 public class Patient extends Person {

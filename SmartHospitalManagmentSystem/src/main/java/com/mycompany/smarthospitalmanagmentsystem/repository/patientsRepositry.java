@@ -3,7 +3,9 @@ package com.mycompany.smarthospitalmanagmentsystem.repository;
 import java.util.HashMap;
 import com.mycompany.smarthospitalmanagmentsystem.DataPreservation.FileHandler;
 import com.mycompany.smarthospitalmanagmentsystem.DataPreservation.Storage;
-import com.mycompany.smarthospitalmanagmentsystem.people.Patient.Patient;
+
+import com.mycompany.smarthospitalmanagmentsystem.domain.people.Patient.Patient;
+
 
 public class patientsRepositry {
 
