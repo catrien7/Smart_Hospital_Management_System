@@ -1,4 +1,3 @@
-
 package com.mycompany.smarthospitalmanagmentsystem.gui.clinical;
 
 import com.mycompany.smarthospitalmanagmentsystem.domain.clinical.*;
@@ -6,17 +5,15 @@ import com.mycompany.smarthospitalmanagmentsystem.facade.ClinicalPharmacyFacade;
 import com.mycompany.smarthospitalmanagmentsystem.gui.components.BasePanel;
 import com.mycompany.smarthospitalmanagmentsystem.gui.components.MessageDialog;
 import com.mycompany.smarthospitalmanagmentsystem.gui.components.ConfirmationDialog;
+import com.mycompany.smarthospitalmanagmentsystem.gui.components.PrimaryButton;
 import com.mycompany.smarthospitalmanagmentsystem.gui.theme.Theme;
 import com.mycompany.smarthospitalmanagmentsystem.gui.theme.UIConstants;
 import com.mycompany.smarthospitalmanagmentsystem.staff.User;
 import com.mycompany.smarthospitalmanagmentsystem.util.Result;
 
 import javax.swing.*;
-import javax.swing.table.DefaultTableModel;
 import java.awt.*;
-import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.List;
 import java.util.Objects;
 
 public class ConsultationWorkspacePanel extends BasePanel {
@@ -25,14 +22,6 @@ public class ConsultationWorkspacePanel extends BasePanel {
     private final Consultation consultation;
     private final User currentUser;
     private final Runnable onBack;
-
-    private JTextArea notesArea;
-
-    private JComboBox<TestType> testTypeCombo;
-    private JTextArea testDescriptionArea;
-
-    private JTable testTable;
-    private DefaultTableModel testTableModel;
 
     private static final DateTimeFormatter DATE_FORMAT =
             DateTimeFormatter.ofPattern("dd MMM yyyy, hh:mm a");
@@ -54,25 +43,21 @@ public class ConsultationWorkspacePanel extends BasePanel {
         this.onBack = onBack == null ? () -> {} : onBack;
 
         initializeComponents();
-        loadTestRequests();
     }
-
-    // ---------------- INITIALIZATION ----------------
 
     private void initializeComponents() {
 
-        createHeaderActions();
+        createNavigationSection();
         createPatientInformationSection();
         createVitalSignsSection();
         createClinicalNotesSection();
         createMedicalRecordSection();
         createTestRequestSection();
+        createPrescriptionSection();
         createCompleteConsultationSection();
     }
 
-    // ---------------- HEADER ACTIONS ----------------
-
-    private void createHeaderActions() {
+    private void createNavigationSection() {
 
         JPanel panel = new JPanel(
                 new FlowLayout(FlowLayout.LEFT)
@@ -80,7 +65,8 @@ public class ConsultationWorkspacePanel extends BasePanel {
 
         panel.setBackground(Theme.BACKGROUND);
 
-        JButton backButton = new JButton("Back to Consultations");
+        JButton backButton =
+                new JButton("Back to Consultations");
 
         backButton.addActionListener(e -> onBack.run());
 
@@ -89,55 +75,259 @@ public class ConsultationWorkspacePanel extends BasePanel {
         addSection(panel);
     }
 
-    // ---------------- PATIENT INFORMATION ----------------
-
     private void createPatientInformationSection() {
 
         JPanel card = createCard();
 
-        card.setLayout(new GridLayout(0, 2, 20, 12));
+        card.setLayout(new GridLayout(0, 2, 20, 15));
 
-        addInformation(
-                card,
-                "Consultation ID",
-                consultation.getConsultationId()
+        addInformation(card, "Consultation ID",
+                consultation.getConsultationId());
+
+        addInformation(card, "Appointment ID",
+                consultation.getAppointmentId());
+
+        addInformation(card, "Patient ID",
+                consultation.getPatientId());
+
+        addInformation(card, "Doctor ID",
+                consultation.getDoctorId());
+
+        addInformation(card, "Consultation Date",
+                consultation.getConsultationDate().format(DATE_FORMAT));
+
+        addInformation(card, "Status",
+                consultation.getStatus().name());
+
+        addInformation(card, "Chief Complaint",
+                consultation.getChiefComplaint());
+
+        addSection(card);
+    }
+
+    private void createVitalSignsSection() {
+
+        JPanel card = createCard();
+
+        card.setLayout(new BorderLayout(10, 10));
+
+        JLabel title = createSectionTitle("Vital Signs");
+
+        card.add(title, BorderLayout.NORTH);
+
+        VitalSigns vitalSigns = consultation.getVitalSigns();
+
+        if (vitalSigns == null) {
+
+            card.add(
+                    new JLabel("No vital signs recorded."),
+                    BorderLayout.CENTER
+            );
+
+        } else {
+
+            JPanel values = new JPanel(
+                    new GridLayout(0, 2, 15, 15)
+            );
+
+            values.setBackground(Theme.WHITE);
+
+            addInformation(values, "Temperature",
+                    vitalSigns.getTemperatureCelsius() + " °C");
+
+            addInformation(values, "Blood Pressure",
+                    vitalSigns.getSystolicPressure()
+                            + " / "
+                            + vitalSigns.getDiastolicPressure()
+                            + " mmHg");
+
+            addInformation(values, "Heart Rate",
+                    vitalSigns.getHeartRate() + " bpm");
+
+            addInformation(values, "Respiratory Rate",
+                    vitalSigns.getRespiratoryRate() + " breaths/min");
+
+            addInformation(values, "Oxygen Saturation",
+                    vitalSigns.getOxygenSaturation() + "%");
+
+            addInformation(values, "Weight",
+                    vitalSigns.getWeightKg() + " kg");
+
+            addInformation(values, "Height",
+                    vitalSigns.getHeightCm() + " cm");
+
+            card.add(values, BorderLayout.CENTER);
+        }
+
+        addSection(card);
+    }
+
+    private void createClinicalNotesSection() {
+
+        JPanel card = createCard();
+
+        card.setLayout(new BorderLayout(10, 10));
+
+        JLabel title = createSectionTitle("Clinical Notes");
+
+        JTextArea notesArea = new JTextArea(
+                consultation.getNotes(),
+                5,
+                40
         );
 
-        addInformation(
-                card,
-                "Appointment ID",
-                consultation.getAppointmentId()
+        notesArea.setEditable(false);
+        notesArea.setLineWrap(true);
+        notesArea.setWrapStyleWord(true);
+        notesArea.setFont(UIConstants.FONT_REGULAR);
+
+        card.add(title, BorderLayout.NORTH);
+        card.add(new JScrollPane(notesArea), BorderLayout.CENTER);
+
+        addSection(card);
+    }
+
+    private void createMedicalRecordSection() {
+
+        JPanel card = createCard();
+
+        card.setLayout(new BorderLayout(10, 10));
+
+        JLabel title = createSectionTitle("Medical Record");
+
+        JLabel description = new JLabel(
+                "View or update the patient's medical history."
         );
 
-        addInformation(
-                card,
-                "Patient ID",
-                consultation.getPatientId()
+        JButton openButton =
+                new JButton("Open Medical Record");
+
+        openButton.addActionListener(e -> {
+
+            MedicalRecordDialog dialog =
+                    new MedicalRecordDialog(
+                            SwingUtilities.getWindowAncestor(this),
+                            facade,
+                            currentUser,
+                            consultation.getPatientId()
+                    );
+
+            dialog.setVisible(true);
+        });
+
+        card.add(title, BorderLayout.NORTH);
+        card.add(description, BorderLayout.CENTER);
+        card.add(openButton, BorderLayout.SOUTH);
+
+        addSection(card);
+    }
+
+    private void createTestRequestSection() {
+
+        JPanel card = createCard();
+
+        card.setLayout(new BorderLayout(10, 10));
+
+        JLabel title = createSectionTitle("Test Requests");
+
+        JLabel description = new JLabel(
+                "Create and manage diagnostic test requests."
         );
 
-        addInformation(
-                card,
-                "Doctor ID",
-                consultation.getDoctorId()
+        JButton openButton =
+                new JButton("Manage Test Requests");
+
+        openButton.addActionListener(e -> {
+
+            if (!isConsultationActive()) {
+                return;
+            }
+
+            openChildPanel(
+                    new TestRequestPanel(
+                            facade,
+                            consultation.getConsultationId()
+                    ),
+                    "Test Requests"
+            );
+        });
+
+        card.add(title, BorderLayout.NORTH);
+        card.add(description, BorderLayout.CENTER);
+        card.add(openButton, BorderLayout.SOUTH);
+
+        addSection(card);
+    }
+
+    private void createPrescriptionSection() {
+
+        JPanel card = createCard();
+
+        card.setLayout(new BorderLayout(10, 10));
+
+        JLabel title = createSectionTitle("Prescriptions");
+
+        JLabel description = new JLabel(
+                "Create prescriptions using available pharmacy medications."
         );
 
-        addInformation(
-                card,
-                "Consultation Date",
-                consultation.getConsultationDate().format(DATE_FORMAT)
+        JButton openButton =
+                new JButton("Create Prescription");
+
+        openButton.addActionListener(e -> {
+
+            if (!isConsultationActive()) {
+                return;
+            }
+
+            openChildPanel(
+                    new PrescriptionFormPanel(
+                            facade,
+                            consultation.getConsultationId()
+                    ),
+                    "Create Prescription"
+            );
+        });
+
+        card.add(title, BorderLayout.NORTH);
+        card.add(description, BorderLayout.CENTER);
+        card.add(openButton, BorderLayout.SOUTH);
+
+        addSection(card);
+    }
+
+    private void createCompleteConsultationSection() {
+
+        JPanel card = createCard();
+
+        card.setLayout(new BorderLayout(10, 10));
+
+        JLabel title =
+                createSectionTitle("Complete Consultation");
+
+        JLabel description = new JLabel(
+                "Complete this consultation when clinical activities are finished."
         );
 
-        addInformation(
-                card,
-                "Status",
-                consultation.getStatus().name().replace("_", " ")
+        JButton completeButton =
+                new PrimaryButton("Complete Consultation");
+
+        completeButton.addActionListener(
+                e -> completeConsultation()
         );
 
-        addInformation(
-                card,
-                "Chief Complaint",
-                consultation.getChiefComplaint()
-        );
+        if (consultation.getStatus() == ConsultationStatus.COMPLETED) {
+
+            completeButton.setEnabled(false);
+
+            description.setText(
+                    "This consultation has already been completed."
+            );
+        }
+
+        card.add(title, BorderLayout.NORTH);
+        card.add(description, BorderLayout.CENTER);
+        card.add(completeButton, BorderLayout.SOUTH);
 
         addSection(card);
     }
@@ -149,10 +339,9 @@ public class ConsultationWorkspacePanel extends BasePanel {
 
         JPanel information = new JPanel();
 
-        information.setLayout(new BoxLayout(
-                information,
-                BoxLayout.Y_AXIS
-        ));
+        information.setLayout(
+                new BoxLayout(information, BoxLayout.Y_AXIS)
+        );
 
         information.setBackground(Theme.WHITE);
 
@@ -177,314 +366,25 @@ public class ConsultationWorkspacePanel extends BasePanel {
         panel.add(information);
     }
 
-    // ---------------- VITAL SIGNS ----------------
+    private void openChildPanel(
+            JPanel childPanel,
+            String title) {
 
-    private void createVitalSignsSection() {
+        JFrame frame = new JFrame(title);
 
-        JPanel card = createCard();
+        frame.setDefaultCloseOperation(
+                JFrame.DISPOSE_ON_CLOSE
+        );
 
-        card.setLayout(new BorderLayout());
+        frame.setSize(1100, 750);
+        frame.setMinimumSize(new Dimension(850, 600));
+        frame.setLocationRelativeTo(this);
 
-        JLabel title = createSectionTitle("Vital Signs");
-
-        card.add(title, BorderLayout.NORTH);
-
-        VitalSigns vitalSigns = consultation.getVitalSigns();
-
-        if (vitalSigns == null) {
-
-            JLabel emptyLabel = new JLabel(
-                    "No vital signs have been recorded."
-            );
-
-            emptyLabel.setFont(UIConstants.FONT_REGULAR);
-            emptyLabel.setForeground(Theme.TEXT_SECONDARY);
-
-            card.add(emptyLabel, BorderLayout.CENTER);
-
-        } else {
-
-            JPanel values = new JPanel(
-                    new GridLayout(0, 2, 20, 12)
-            );
-
-            values.setBackground(Theme.WHITE);
-
-            addInformation(
-                    values,
-                    "Temperature",
-                    vitalSigns.getTemperatureCelsius() + " °C"
-            );
-
-            addInformation(
-                    values,
-                    "Blood Pressure",
-                    vitalSigns.getSystolicPressure()
-                    + " / "
-                    + vitalSigns.getDiastolicPressure()
-                    + " mmHg"
-            );
-
-            addInformation(
-                    values,
-                    "Heart Rate",
-                    vitalSigns.getHeartRate() + " bpm"
-            );
-
-            addInformation(
-                    values,
-                    "Respiratory Rate",
-                    vitalSigns.getRespiratoryRate() + " breaths/min"
-            );
-
-            addInformation(
-                    values,
-                    "Oxygen Saturation",
-                    vitalSigns.getOxygenSaturation() + "%"
-            );
-
-            addInformation(
-                    values,
-                    "Weight",
-                    vitalSigns.getWeightKg() + " kg"
-            );
-
-            addInformation(
-                    values,
-                    "Height",
-                    vitalSigns.getHeightCm() + " cm"
-            );
-
-            card.add(values, BorderLayout.CENTER);
-        }
-
-        addSection(card);
+        frame.setContentPane(childPanel);
+        frame.setVisible(true);
     }
 
-    // ---------------- CLINICAL NOTES ----------------
-
-    private void createClinicalNotesSection() {
-
-        JPanel card = createCard();
-
-        card.setLayout(new BorderLayout(10, 12));
-
-        JLabel title = createSectionTitle("Clinical Notes");
-
-        notesArea = new JTextArea(
-                consultation.getNotes(),
-                5,
-                40
-        );
-
-        notesArea.setFont(UIConstants.FONT_REGULAR);
-        notesArea.setLineWrap(true);
-        notesArea.setWrapStyleWord(true);
-
-        notesArea.setEditable(false);
-
-        JScrollPane scrollPane = new JScrollPane(notesArea);
-
-        card.add(title, BorderLayout.NORTH);
-        card.add(scrollPane, BorderLayout.CENTER);
-
-        addSection(card);
-    }
-
-    // ---------------- MEDICAL RECORD ----------------
-
-    private void createMedicalRecordSection() {
-
-        JPanel card = createCard();
-
-        card.setLayout(new BorderLayout(10, 10));
-
-        JLabel title = createSectionTitle("Patient Medical Record");
-
-        JLabel description = new JLabel(
-                "Access the patient's allergies, chronic conditions "
-                + "and medical history."
-        );
-
-        description.setFont(UIConstants.FONT_REGULAR);
-        description.setForeground(Theme.TEXT_SECONDARY);
-
-        JButton viewRecordButton = new JButton(
-                "View Medical Record"
-        );
-
-        viewRecordButton.addActionListener(
-                e -> viewMedicalRecord()
-        );
-
-        JPanel content = new JPanel(
-                new BorderLayout(10, 10)
-        );
-
-        content.setBackground(Theme.WHITE);
-
-        content.add(description, BorderLayout.CENTER);
-        content.add(viewRecordButton, BorderLayout.EAST);
-
-        card.add(title, BorderLayout.NORTH);
-        card.add(content, BorderLayout.CENTER);
-
-        addSection(card);
-    }
-
-    private void viewMedicalRecord() {
-
-        Result<MedicalRecord> result =
-                facade.getMedicalRecord(
-                        consultation.getPatientId(),
-                        currentUser
-                );
-
-        if (!result.isOk()) {
-
-            MessageDialog.showError(
-                    this,
-                    "Medical Record Error",
-                    "Unable to access the patient's medical record: "
-                    + result.getError()
-            );
-
-            return;
-        }
-
-        MedicalRecord record = result.getValue();
-
-        String message =
-                "Patient ID: " + record.getPatientId()
-                + "\n\nAllergies:\n"
-                + String.join(", ", record.getAllergies())
-                + "\n\nChronic Conditions:\n"
-                + String.join(", ", record.getChronicConditions())
-                + "\n\nMedical Notes:\n"
-                + record.getMedicalNotes();
-
-        JTextArea recordArea = new JTextArea(message, 12, 40);
-
-        recordArea.setEditable(false);
-        recordArea.setLineWrap(true);
-        recordArea.setWrapStyleWord(true);
-        recordArea.setFont(UIConstants.FONT_REGULAR);
-
-        JOptionPane.showMessageDialog(
-                this,
-                new JScrollPane(recordArea),
-                "Patient Medical Record",
-                JOptionPane.INFORMATION_MESSAGE
-        );
-    }
-
-    // ---------------- TEST REQUESTS ----------------
-
-    private void createTestRequestSection() {
-
-        JPanel card = createCard();
-
-        card.setLayout(new BorderLayout(10, 15));
-
-        JLabel title = createSectionTitle("Test Requests");
-
-        // Test selection
-
-        testTypeCombo = new JComboBox<>(
-                TestType.values()
-        );
-
-        testTypeCombo.setFont(UIConstants.FONT_REGULAR);
-
-        // Test description
-
-        testDescriptionArea = new JTextArea(3, 30);
-
-        testDescriptionArea.setLineWrap(true);
-        testDescriptionArea.setWrapStyleWord(true);
-        testDescriptionArea.setFont(UIConstants.FONT_REGULAR);
-
-        JScrollPane descriptionScroll = new JScrollPane(
-                testDescriptionArea
-        );
-
-        // Form
-
-        JPanel form = new JPanel(
-                new GridLayout(0, 1, 5, 8)
-        );
-
-        form.setBackground(Theme.WHITE);
-
-        form.add(new JLabel("Test Type"));
-        form.add(testTypeCombo);
-
-        form.add(new JLabel("Description"));
-        form.add(descriptionScroll);
-
-        JButton createButton = new JButton(
-                "Create Test Request"
-        );
-
-        createButton.addActionListener(
-                e -> createTestRequest()
-        );
-
-        form.add(createButton);
-
-        // Test requests table
-
-        String[] columns = {
-                "Request ID",
-                "Test Type",
-                "Description",
-                "Request Date"
-        };
-
-        testTableModel = new DefaultTableModel(
-                columns,
-                0
-        ) {
-            @Override
-            public boolean isCellEditable(
-                    int row,
-                    int column) {
-
-                return false;
-            }
-        };
-
-        testTable = new JTable(testTableModel);
-
-        testTable.setRowHeight(35);
-        testTable.setFont(UIConstants.FONT_REGULAR);
-
-        JScrollPane tableScroll = new JScrollPane(testTable);
-
-        JPanel tableSection = new JPanel(
-                new BorderLayout(0, 10)
-        );
-
-        tableSection.setBackground(Theme.WHITE);
-
-        JLabel tableTitle = new JLabel(
-                "Requested Tests"
-        );
-
-        tableTitle.setFont(UIConstants.FONT_MEDIUM);
-        tableTitle.setForeground(Theme.TEXT_PRIMARY);
-
-        tableSection.add(tableTitle, BorderLayout.NORTH);
-        tableSection.add(tableScroll, BorderLayout.CENTER);
-
-        card.add(title, BorderLayout.NORTH);
-        card.add(form, BorderLayout.CENTER);
-        card.add(tableSection, BorderLayout.SOUTH);
-
-        addSection(card);
-    }
-
-    private void createTestRequest() {
+    private boolean isConsultationActive() {
 
         if (consultation.getStatus()
                 == ConsultationStatus.COMPLETED) {
@@ -492,132 +392,13 @@ public class ConsultationWorkspacePanel extends BasePanel {
             MessageDialog.showError(
                     this,
                     "Consultation Completed",
-                    "You cannot create test requests "
-                    + "for a completed consultation."
+                    "You cannot modify a completed consultation."
             );
 
-            return;
+            return false;
         }
 
-        TestType selectedType =
-                (TestType) testTypeCombo.getSelectedItem();
-
-        String description =
-                testDescriptionArea.getText().trim();
-
-        String requestId =
-                "TR-" + System.currentTimeMillis();
-
-        Result<TestRequest> result =
-                facade.createTestRequest(
-                        requestId,
-                        consultation.getConsultationId(),
-                        selectedType,
-                        description,
-                        LocalDateTime.now()
-                );
-
-        if (!result.isOk()) {
-
-            MessageDialog.showError(
-                    this,
-                    "Test Request Error",
-                    "Unable to create test request: "
-                    + result.getError()
-            );
-
-            return;
-        }
-
-        MessageDialog.showSuccess(
-                this,
-                "Success",
-                "Test request created successfully."
-        );
-
-        testDescriptionArea.setText("");
-
-        loadTestRequests();
-    }
-
-    private void loadTestRequests() {
-
-        Result<List<TestRequest>> result =
-                facade.getConsultationTestRequests(
-                        consultation.getConsultationId()
-                );
-
-        if (!result.isOk()) {
-
-            MessageDialog.showError(
-                    this,
-                    "Loading Error",
-                    "Unable to load test requests."
-            );
-
-            return;
-        }
-
-        testTableModel.setRowCount(0);
-
-        for (TestRequest request : result.getValue()) {
-
-            testTableModel.addRow(new Object[]{
-
-                    request.getRequestId(),
-
-                    request.getTestType(),
-
-                    request.getDescription(),
-
-                    request.getRequestDate().format(DATE_FORMAT)
-            });
-        }
-    }
-
-    // ---------------- COMPLETE CONSULTATION ----------------
-
-    private void createCompleteConsultationSection() {
-
-        JPanel card = createCard();
-
-        card.setLayout(new BorderLayout(10, 10));
-
-        JLabel title = createSectionTitle(
-                "Complete Consultation"
-        );
-
-        JLabel description = new JLabel(
-                "Completing this consultation will change its status "
-                + "to COMPLETED."
-        );
-
-        description.setFont(UIConstants.FONT_REGULAR);
-        description.setForeground(Theme.TEXT_SECONDARY);
-
-        JButton completeButton = new JButton(
-                "Complete Consultation"
-        );
-
-        completeButton.addActionListener(
-                e -> completeConsultation()
-        );
-
-        card.add(title, BorderLayout.NORTH);
-        card.add(description, BorderLayout.CENTER);
-        card.add(completeButton, BorderLayout.SOUTH);
-
-        if (consultation.getStatus()
-                == ConsultationStatus.COMPLETED) {
-
-            completeButton.setEnabled(false);
-
-            description.setText(
-                    "This consultation has already been completed."
-            );
-        }
-
-        addSection(card);
+        return true;
     }
 
     private void completeConsultation() {
@@ -641,9 +422,9 @@ public class ConsultationWorkspacePanel extends BasePanel {
 
             MessageDialog.showError(
                     this,
-                    "Error",
+                    "Completion Failed",
                     "Unable to complete consultation: "
-                    + result.getError()
+                            + result.getError()
             );
 
             return;
@@ -658,18 +439,18 @@ public class ConsultationWorkspacePanel extends BasePanel {
         onBack.run();
     }
 
-    // ---------------- REUSABLE GUI HELPERS ----------------
-
     private JPanel createCard() {
 
         JPanel card = new JPanel();
 
         card.setBackground(Theme.WHITE);
 
-        card.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(Theme.BORDER),
-                BorderFactory.createEmptyBorder(20, 20, 20, 20)
-        ));
+        card.setBorder(
+                BorderFactory.createCompoundBorder(
+                        BorderFactory.createLineBorder(Theme.BORDER),
+                        BorderFactory.createEmptyBorder(20, 20, 20, 20)
+                )
+        );
 
         return card;
     }

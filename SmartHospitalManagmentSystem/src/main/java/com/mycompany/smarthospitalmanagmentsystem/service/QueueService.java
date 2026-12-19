@@ -8,7 +8,7 @@ import com.mycompany.smarthospitalmanagmentsystem.domain.queue.QueueStatus;
 import com.mycompany.smarthospitalmanagmentsystem.domain.queue.Priority;
 
 import com.mycompany.smarthospitalmanagmentsystem.repository.queue.QueueRepository;
-import com.mycompany.smarthospitalmanagmentsystem.strategy.queue.QueueStrategy;
+import com.mycompany.smarthospitalmanagmentsystem.staff.strategy.queue.QueueStrategy;
 
 import java.util.List;
 import java.util.Queue;

@@ -1,5 +1,6 @@
 package com.mycompany.smarthospitalmanagmentsystem;
 
+import com.mycompany.smarthospitalmanagmentsystem.domain.clinical.MedicalRecord;
 import com.mycompany.smarthospitalmanagmentsystem.domain.clinical.VitalSigns;
 import com.mycompany.smarthospitalmanagmentsystem.facade.ClinicalPharmacyFacade;
 import com.mycompany.smarthospitalmanagmentsystem.gui.common.MainFrame;
@@ -7,22 +8,16 @@ import com.mycompany.smarthospitalmanagmentsystem.proxy.MedicalRecordProxy;
 import com.mycompany.smarthospitalmanagmentsystem.proxy.RealMedicalRecordAccess;
 import com.mycompany.smarthospitalmanagmentsystem.repository.*;
 import com.mycompany.smarthospitalmanagmentsystem.services.*;
+import com.mycompany.smarthospitalmanagmentsystem.staff.User;
+import com.mycompany.smarthospitalmanagmentsystem.util.Role;
 
 import javax.swing.SwingUtilities;
 import java.time.LocalDateTime;
-
+import java.util.List;
 
 public class SmartHospitalManagmentSystem {
 
-    private static final String DATA = "data/";
-    private static final String USERS_FILE = DATA + "users.ser";
-    private static final String INVOICES_FILE = DATA + "invoices.ser";
-
-    private static int passed = 0;
-    private static int failed = 0;
-
     public static void main(String[] args) {
-
 
         SwingUtilities.invokeLater(() -> {
 
@@ -92,7 +87,49 @@ public class SmartHospitalManagmentSystem {
 
 
             // ==========================================
-            // 5. INSERT TEMPORARY TEST CONSULTATIONS
+            // 5. CREATE TEMPORARY TEST USER
+            // ==========================================
+
+            User testDoctor = new User(
+                    "DOC-001",
+                    "Dr. Test Doctor",
+                    "testdoctor",
+                    "temporary",
+                    "01000000000",
+                    "doctor@test.com",
+                    Role.DOCTOR
+            );
+
+
+            // ==========================================
+            // 6. INSERT TEST MEDICAL RECORDS
+            // ==========================================
+
+            medicalRecordRepository.save(
+                    new MedicalRecord(
+                            "MR-001",
+                            "PAT-001",
+                            List.of("Dust"),
+                            List.of("None"),
+                            "Patient has a history of recurring headaches.",
+                            LocalDateTime.now()
+                    )
+            );
+
+            medicalRecordRepository.save(
+                    new MedicalRecord(
+                            "MR-002",
+                            "PAT-002",
+                            List.of("Penicillin"),
+                            List.of("Asthma"),
+                            "Patient has a history of asthma.",
+                            LocalDateTime.now()
+                    )
+            );
+
+
+            // ==========================================
+            // 7. INSERT TEST CONSULTATIONS
             // ==========================================
 
             VitalSigns normalVitals = new VitalSigns(
@@ -118,7 +155,6 @@ public class SmartHospitalManagmentSystem {
             );
 
 
-            // First consultation
             var consultation1 = clinicalFacade.createConsultation(
                     "CON-001",
                     "APT-001",
@@ -131,7 +167,6 @@ public class SmartHospitalManagmentSystem {
             );
 
 
-            // Second consultation
             var consultation2 = clinicalFacade.createConsultation(
                     "CON-002",
                     "APT-002",
@@ -144,27 +179,37 @@ public class SmartHospitalManagmentSystem {
             );
 
 
-            // Check whether test data was inserted successfully
+            // ==========================================
+            // 8. CHECK TEST DATA
+            // ==========================================
+
             if (consultation1.isOk()) {
                 System.out.println("CON-001 created successfully.");
             } else {
-                System.out.println("Failed to create CON-001: "
-                        + consultation1.getError());
+                System.out.println(
+                        "Failed to create CON-001: "
+                        + consultation1.getError()
+                );
             }
 
             if (consultation2.isOk()) {
                 System.out.println("CON-002 created successfully.");
             } else {
-                System.out.println("Failed to create CON-002: "
-                        + consultation2.getError());
+                System.out.println(
+                        "Failed to create CON-002: "
+                        + consultation2.getError()
+                );
             }
 
 
             // ==========================================
-            // 6. LAUNCH GUI
+            // 9. LAUNCH GUI
             // ==========================================
 
-            MainFrame frame = new MainFrame(clinicalFacade);
+            MainFrame frame = new MainFrame(
+                    clinicalFacade,
+                    testDoctor
+            );
 
             frame.setVisible(true);
 

@@ -6,6 +6,7 @@ import com.mycompany.smarthospitalmanagmentsystem.gui.clinical.ConsultationPanel
 import com.mycompany.smarthospitalmanagmentsystem.gui.clinical.ConsultationWorkspacePanel;
 import com.mycompany.smarthospitalmanagmentsystem.gui.theme.Theme;
 import com.mycompany.smarthospitalmanagmentsystem.gui.theme.UIConstants;
+import com.mycompany.smarthospitalmanagmentsystem.staff.User;
 
 import javax.swing.*;
 import java.awt.*;
@@ -26,16 +27,27 @@ public class MainFrame extends JFrame {
     // Stores application pages
     private final Map<String, JPanel> pages = new LinkedHashMap<>();
 
-    // Backend Facade
+    // Backend and current user
     private final ClinicalPharmacyFacade clinicalFacade;
+    private final User currentUser;
 
-    // ---------------- CONSTRUCTOR ----------------
 
-    public MainFrame(ClinicalPharmacyFacade clinicalFacade) {
+    // ==========================================
+    // CONSTRUCTOR
+    // ==========================================
+
+    public MainFrame(
+            ClinicalPharmacyFacade clinicalFacade,
+            User currentUser) {
 
         this.clinicalFacade = Objects.requireNonNull(
                 clinicalFacade,
                 "Clinical Pharmacy Facade cannot be null."
+        );
+
+        this.currentUser = Objects.requireNonNull(
+                currentUser,
+                "Current user cannot be null."
         );
 
         setTitle("Smart Hospital Management System");
@@ -45,14 +57,17 @@ public class MainFrame extends JFrame {
                 UIConstants.WINDOW_HEIGHT
         );
 
-        setMinimumSize(new Dimension(
-                UIConstants.MIN_WINDOW_WIDTH,
-                UIConstants.MIN_WINDOW_HEIGHT
-        ));
+        setMinimumSize(
+                new Dimension(
+                        UIConstants.MIN_WINDOW_WIDTH,
+                        UIConstants.MIN_WINDOW_HEIGHT
+                )
+        );
 
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
         setLocationRelativeTo(null);
+
 
         // Initialize GUI components
         sidebar = new SidebarPanel(this::showPage);
@@ -63,16 +78,19 @@ public class MainFrame extends JFrame {
 
         contentPanel = new JPanel(cardLayout);
 
+
         // Build application
         initializeLayout();
 
         createPages();
 
-        // Initially display Dashboard
         showPage("Dashboard");
     }
 
-    // ---------------- MAIN LAYOUT ----------------
+
+    // ==========================================
+    // MAIN LAYOUT
+    // ==========================================
 
     private void initializeLayout() {
 
@@ -90,18 +108,33 @@ public class MainFrame extends JFrame {
 
         rightPanel.setBackground(Theme.BACKGROUND);
 
-        rightPanel.add(topBar, BorderLayout.NORTH);
+        rightPanel.add(
+                topBar,
+                BorderLayout.NORTH
+        );
 
-        rightPanel.add(contentPanel, BorderLayout.CENTER);
+        rightPanel.add(
+                contentPanel,
+                BorderLayout.CENTER
+        );
 
-        mainContainer.add(sidebar, BorderLayout.WEST);
+        mainContainer.add(
+                sidebar,
+                BorderLayout.WEST
+        );
 
-        mainContainer.add(rightPanel, BorderLayout.CENTER);
+        mainContainer.add(
+                rightPanel,
+                BorderLayout.CENTER
+        );
 
         setContentPane(mainContainer);
     }
 
-    // ---------------- CREATE APPLICATION PAGES ----------------
+
+    // ==========================================
+    // CREATE APPLICATION PAGES
+    // ==========================================
 
     private void createPages() {
 
@@ -111,6 +144,7 @@ public class MainFrame extends JFrame {
                 new MainDashboardPanel()
         );
 
+
         // Clinical consultations
         addPage(
                 "Clinical",
@@ -119,6 +153,7 @@ public class MainFrame extends JFrame {
                         this::openConsultationWorkspace
                 )
         );
+
 
         // Temporary placeholders
         addPlaceholderPage("Patients");
@@ -136,49 +171,67 @@ public class MainFrame extends JFrame {
         addPlaceholderPage("Reports");
     }
 
-    // ---------------- ADD PAGE ----------------
 
-    private void addPage(String pageName, JPanel panel) {
+    // ==========================================
+    // ADD PAGE
+    // ==========================================
 
-        // Remove an existing page with the same name.
-        JPanel oldPage = pages.put(pageName, panel);
+    private void addPage(
+            String pageName,
+            JPanel panel) {
+
+        JPanel oldPage = pages.put(
+                pageName,
+                panel
+        );
 
         if (oldPage != null) {
             contentPanel.remove(oldPage);
         }
 
-        contentPanel.add(panel, pageName);
+        contentPanel.add(
+                panel,
+                pageName
+        );
 
         contentPanel.revalidate();
+
         contentPanel.repaint();
     }
 
-    // ---------------- OPEN CONSULTATION WORKSPACE ----------------
+
+    // ==========================================
+    // OPEN CONSULTATION WORKSPACE
+    // ==========================================
 
     private void openConsultationWorkspace(
             Consultation consultation) {
 
         String pageName = "Consultation Workspace";
 
-        // Create workspace for the selected consultation.
         ConsultationWorkspacePanel workspace =
                 new ConsultationWorkspacePanel(
                         clinicalFacade,
                         consultation,
-                        null,
+                        currentUser,
                         () -> showPage("Clinical")
                 );
 
-        // Add workspace to CardLayout.
-        addPage(pageName, workspace);
+        addPage(
+                pageName,
+                workspace
+        );
 
-        // Display workspace.
         showPage(pageName);
     }
 
-    // ---------------- PLACEHOLDER PAGES ----------------
 
-    private void addPlaceholderPage(String pageName) {
+    // ==========================================
+    // PLACEHOLDER PAGES
+    // ==========================================
+
+    private void addPlaceholderPage(
+            String pageName) {
 
         JPanel panel = new JPanel(
                 new BorderLayout()
@@ -186,59 +239,83 @@ public class MainFrame extends JFrame {
 
         panel.setBackground(Theme.BACKGROUND);
 
-        panel.setBorder(BorderFactory.createEmptyBorder(
-                UIConstants.MAIN_PADDING,
-                UIConstants.MAIN_PADDING,
-                UIConstants.MAIN_PADDING,
-                UIConstants.MAIN_PADDING
-        ));
+        panel.setBorder(
+                BorderFactory.createEmptyBorder(
+                        UIConstants.MAIN_PADDING,
+                        UIConstants.MAIN_PADDING,
+                        UIConstants.MAIN_PADDING,
+                        UIConstants.MAIN_PADDING
+                )
+        );
 
         JPanel placeholder = new JPanel();
 
-        placeholder.setLayout(new BoxLayout(
-                placeholder,
-                BoxLayout.Y_AXIS
-        ));
+        placeholder.setLayout(
+                new BoxLayout(
+                        placeholder,
+                        BoxLayout.Y_AXIS
+                )
+        );
 
         placeholder.setBackground(Theme.WHITE);
 
         placeholder.setBorder(
                 BorderFactory.createCompoundBorder(
-                        BorderFactory.createLineBorder(Theme.BORDER),
+                        BorderFactory.createLineBorder(
+                                Theme.BORDER
+                        ),
                         BorderFactory.createEmptyBorder(
                                 25, 25, 25, 25
                         )
                 )
         );
 
+
         JLabel title = new JLabel(pageName);
 
         title.setFont(UIConstants.FONT_TITLE);
+
         title.setForeground(Theme.TEXT_PRIMARY);
+
 
         JLabel description = new JLabel(
                 "The " + pageName + " module is not integrated yet."
         );
 
         description.setFont(UIConstants.FONT_REGULAR);
+
         description.setForeground(Theme.TEXT_SECONDARY);
+
 
         title.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         description.setAlignmentX(Component.LEFT_ALIGNMENT);
 
+
         placeholder.add(title);
 
-        placeholder.add(Box.createVerticalStrut(12));
+        placeholder.add(
+                Box.createVerticalStrut(12)
+        );
 
         placeholder.add(description);
 
-        panel.add(placeholder, BorderLayout.NORTH);
 
-        addPage(pageName, panel);
+        panel.add(
+                placeholder,
+                BorderLayout.NORTH
+        );
+
+        addPage(
+                pageName,
+                panel
+        );
     }
 
-    // ---------------- NAVIGATION ----------------
+
+    // ==========================================
+    // NAVIGATION
+    // ==========================================
 
     public void showPage(String pageName) {
 
@@ -246,7 +323,10 @@ public class MainFrame extends JFrame {
             return;
         }
 
-        cardLayout.show(contentPanel, pageName);
+        cardLayout.show(
+                contentPanel,
+                pageName
+        );
 
         topBar.setPageTitle(pageName);
 
