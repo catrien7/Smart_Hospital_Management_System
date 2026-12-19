@@ -15,6 +15,7 @@ import com.mycompany.smarthospitalmanagmentsystem.billing.billingDomain.Invoice;
 import com.mycompany.smarthospitalmanagmentsystem.billing.billingDomain.InvoiceBuilder;
 import com.mycompany.smarthospitalmanagmentsystem.billing.discount.PercentageDiscount;
 import com.mycompany.smarthospitalmanagmentsystem.billing.discount.DiscountStrategy;
+import com.mycompany.smarthospitalmanagmentsystem.billing.discount.FixedDiscount;
 import com.mycompany.smarthospitalmanagmentsystem.billing.invoiceState.InvoiceStatusEnum;
 
 import com.mycompany.smarthospitalmanagmentsystem.util.errors.PaymentError;
@@ -30,10 +31,8 @@ import java.util.List;
 import java.util.Optional;
 import com.mycompany.smarthospitalmanagmentsystem.repository.InvoiceRepository;
 
-
-
-
 public class BillingService {
+
     private static final BigDecimal HUNDRED = BigDecimal.valueOf(100);
 
     private final InvoiceRepository invoices;
@@ -47,34 +46,48 @@ public class BillingService {
     }
 
     // creating invoices
-
     public Result<Invoice> generateInvoice(String patientId, String consultationId,
-                                           List<InvoiceItem> items, DiscountStrategy discount) {
+            List<InvoiceItem> items, DiscountStrategy discount) {
         InvoiceBuilder builder = new InvoiceBuilder(ids)
                 .forPatient(patientId)
                 .forConsultation(consultationId)
                 .withDiscount(discount)
                 .createdAt(LocalDateTime.now(clock));
-        if (items != null) items.forEach(builder::addItem);
+        if (items != null) {
+            items.forEach(builder::addItem);
+        }
 
         Result<Invoice> built = builder.build();
-        if (!built.isOk()) return built;
+        if (!built.isOk()) {
+            return built;
+        }
 
         invoices.save(built.getValue());
         return built;
     }
 
     public Result<DiscountStrategy> percentageDiscount(BigDecimal percent) {
-        if (percent == null || percent.signum() < 0 || percent.compareTo(HUNDRED) > 0)
+        if (percent == null || percent.signum() < 0 || percent.compareTo(HUNDRED) > 0) {
             return Result.fail(InvoiceError.DISCOUNT_OUT_OF_RANGE);
+        }
         return Result.ok(new PercentageDiscount(percent));
+    }
+
+    public Result<DiscountStrategy> fixedDiscount(BigDecimal amount) {
+        if (amount == null || amount.signum() < 0) {
+            return Result.fail(InvoiceError.DISCOUNT_OUT_OF_RANGE);
+        }
+        return Result.ok(new FixedDiscount(amount));
     }
 
     public Result<Invoice> addItem(String invoiceId, InvoiceItem item) {
         Optional<Invoice> found = invoices.findById(invoiceId);
-        if (found.isEmpty())              return Result.fail(InvoiceError.NOT_FOUND);
-        if (!found.get().canAcceptPayment())
-                                          return Result.fail(InvoiceError.INVOICE_CLOSED);
+        if (found.isEmpty()) {
+            return Result.fail(InvoiceError.NOT_FOUND);
+        }
+        if (!found.get().canAcceptPayment()) {
+            return Result.fail(InvoiceError.INVOICE_CLOSED);
+        }
 
         Invoice copy = found.get().copy();
         copy.addItem(item);
@@ -83,23 +96,33 @@ public class BillingService {
     }
 
     // payments
-
     public Result<Invoice> recordPayment(String invoiceId, BigDecimal amount, PaymentMethod method) {
         Optional<Invoice> found = invoices.findById(invoiceId);
-        if (found.isEmpty())              return Result.fail(InvoiceError.NOT_FOUND);
+        if (found.isEmpty()) {
+            return Result.fail(InvoiceError.NOT_FOUND);
+        }
         Invoice original = found.get();
 
-        if (!original.canAcceptPayment()) return Result.fail(PaymentError.INVOICE_ALREADY_PAID);
-        if (amount == null)               return Result.fail(PaymentError.AMOUNT_REQUIRED);
-        if (method == null)               return Result.fail(PaymentError.METHOD_REQUIRED);
+        if (!original.canAcceptPayment()) {
+            return Result.fail(PaymentError.INVOICE_ALREADY_PAID);
+        }
+        if (amount == null) {
+            return Result.fail(PaymentError.AMOUNT_REQUIRED);
+        }
+        if (method == null) {
+            return Result.fail(PaymentError.METHOD_REQUIRED);
+        }
 
         BigDecimal rounded = amount.setScale(2, RoundingMode.HALF_UP);
-        if (rounded.signum() <= 0)        return Result.fail(PaymentError.AMOUNT_NOT_POSITIVE);
-        if (rounded.compareTo(original.getRemainingBalance()) > 0)
-                                          return Result.fail(PaymentError.EXCEEDS_BALANCE);
+        if (rounded.signum() <= 0) {
+            return Result.fail(PaymentError.AMOUNT_NOT_POSITIVE);
+        }
+        if (rounded.compareTo(original.getRemainingBalance()) > 0) {
+            return Result.fail(PaymentError.EXCEEDS_BALANCE);
+        }
 
         Payment payment = new Payment(ids.next("PAY"), invoiceId, rounded, method,
-                                      LocalDateTime.now(clock));
+                LocalDateTime.now(clock));
 
         Invoice copy = original.copy();
         copy.addPayment(payment);         // state transition happens inside the copy
@@ -123,7 +146,6 @@ public class BillingService {
                 .toList();
     }
 
-    
     public List<Invoice> getUnpaidInvoices() {
         return invoices.findAll().stream()
                 .filter(i -> i.getStatus() != InvoiceStatusEnum.PAID)

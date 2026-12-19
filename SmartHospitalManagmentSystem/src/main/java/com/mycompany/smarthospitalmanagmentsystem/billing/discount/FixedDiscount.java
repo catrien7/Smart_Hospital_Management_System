@@ -5,6 +5,8 @@
 package com.mycompany.smarthospitalmanagmentsystem.billing.discount;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+
 /**
  *
  * @author youssra67
@@ -14,7 +16,13 @@ public class FixedDiscount implements DiscountStrategy {
     private final BigDecimal amount;
 
     public FixedDiscount(BigDecimal amount) {
-        this.amount = amount;
+        if (amount == null) {
+            throw new IllegalArgumentException("amount is required");
+        }
+        if (amount.signum() < 0) {
+            throw new IllegalArgumentException("amount must not be negative");
+        }
+        this.amount = amount.setScale(2, RoundingMode.HALF_UP);
     }
 
     @Override
