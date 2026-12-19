@@ -1,217 +1,175 @@
 package com.mycompany.smarthospitalmanagmentsystem;
 
-import com.mycompany.smarthospitalmanagmentsystem.domain.clinical.MedicalRecord;
-import com.mycompany.smarthospitalmanagmentsystem.domain.clinical.VitalSigns;
+import com.mycompany.smarthospitalmanagmentsystem.DataPreservation.FileHandler;
+import com.mycompany.smarthospitalmanagmentsystem.DataPreservation.Storage;
+import com.mycompany.smarthospitalmanagmentsystem.billing.billingDomain.Invoice;
 import com.mycompany.smarthospitalmanagmentsystem.facade.ClinicalPharmacyFacade;
+import com.mycompany.smarthospitalmanagmentsystem.facade.DefaultReportsFacade;
+import com.mycompany.smarthospitalmanagmentsystem.facade.ReportsFacade;
 import com.mycompany.smarthospitalmanagmentsystem.gui.common.MainFrame;
+import com.mycompany.smarthospitalmanagmentsystem.gui.reports.ReportsPanel;
 import com.mycompany.smarthospitalmanagmentsystem.proxy.MedicalRecordProxy;
 import com.mycompany.smarthospitalmanagmentsystem.proxy.RealMedicalRecordAccess;
+import com.mycompany.smarthospitalmanagmentsystem.report.reportGUI.AppointmentInfo;
+import com.mycompany.smarthospitalmanagmentsystem.report.reportGUI.DateRange;
 import com.mycompany.smarthospitalmanagmentsystem.repository.*;
 import com.mycompany.smarthospitalmanagmentsystem.services.*;
 import com.mycompany.smarthospitalmanagmentsystem.staff.User;
 import com.mycompany.smarthospitalmanagmentsystem.util.Role;
 
 import javax.swing.SwingUtilities;
-import java.time.LocalDateTime;
+import java.time.Clock;
+import java.util.HashMap;
 import java.util.List;
+import java.util.function.Function;
+import java.util.function.IntSupplier;
 
 public class SmartHospitalManagmentSystem {
 
     public static void main(String[] args) {
 
+        System.out.println("Starting Smart Hospital Management System...");
+
         SwingUtilities.invokeLater(() -> {
 
-            // ==========================================
-            // 1. CREATE REPOSITORIES
-            // ==========================================
+            try {
 
-            ConsultationRepository consultationRepository =
-                    new ConsultationRepository();
+                // 1. Initialize repositories
 
-            MedicalRecordRepository medicalRecordRepository =
-                    new MedicalRecordRepository();
+                patientsRepositry patientRepository =
+                        new patientsRepositry();
 
-            TestRequestRepository testRequestRepository =
-                    new TestRequestRepository();
+                ConsultationRepository consultationRepository =
+                        new ConsultationRepository();
 
-            PrescriptionRepository prescriptionRepository =
-                    new PrescriptionRepository();
+                MedicalRecordRepository medicalRecordRepository =
+                        new MedicalRecordRepository();
 
-            MedicationRepository medicationRepository =
-                    new MedicationRepository();
+                TestRequestRepository testRequestRepository =
+                        new TestRequestRepository();
 
+                PrescriptionRepository prescriptionRepository =
+                        new PrescriptionRepository();
 
-            // ==========================================
-            // 2. CREATE SERVICES
-            // ==========================================
+                MedicationRepository medicationRepository =
+                        new MedicationRepository();
 
-            ConsultationService consultationService =
-                    new ConsultationService(
-                            consultationRepository,
-                            medicalRecordRepository,
-                            testRequestRepository,
-                            prescriptionRepository
-                    );
+                Storage<HashMap<String, Invoice>> invoiceStorage =
+                        new FileHandler<>() {};
 
-            InventoryService inventoryService =
-                    new InventoryService(medicationRepository);
+                InvoiceRepository invoiceRepository =
+                        new FileInvoiceRepository(invoiceStorage, "invoices.dat");
 
-            PharmacyService pharmacyService =
-                    new PharmacyService(
-                            prescriptionRepository,
-                            inventoryService
-                    );
+                Storage<HashMap<String, User>> userStorage =
+                        new FileHandler<>() {};
+
+                UserRepository userRepository =
+                        new FileUserRepository(userStorage, "users.dat") {
+                            @Override
+                            public List<User> findAll() {
+                                return List.of();
+                            }
+                        };
 
 
-            // ==========================================
-            // 3. CREATE MEDICAL RECORD PROXY
-            // ==========================================
+                // 2. Initialize services
 
-            MedicalRecordProxy medicalRecordProxy =
-                    new MedicalRecordProxy(
-                            new RealMedicalRecordAccess(consultationService)
-                    );
+                ConsultationService consultationService =
+                        new ConsultationService(
+                                consultationRepository,
+                                medicalRecordRepository,
+                                testRequestRepository,
+                                prescriptionRepository
+                        );
 
+                InventoryService inventoryService =
+                        new InventoryService(medicationRepository);
 
-            // ==========================================
-            // 4. CREATE FACADE
-            // ==========================================
+                PharmacyService pharmacyService =
+                        new PharmacyService(
+                                prescriptionRepository,
+                                inventoryService
+                        );
 
-            ClinicalPharmacyFacade clinicalFacade =
-                    new ClinicalPharmacyFacade(
-                            consultationService,
-                            inventoryService,
-                            pharmacyService,
-                            medicalRecordProxy
-                    );
+                Function<DateRange, List<AppointmentInfo>> appointmentsSupplier =
+                        range -> List.of();
 
+                IntSupplier waitingCountSupplier = () -> 0;
 
-            // ==========================================
-            // 5. CREATE TEMPORARY TEST USER
-            // ==========================================
+                Clock clock = Clock.systemDefaultZone();
 
-            User testDoctor = new User(
-                    "DOC-001",
-                    "Dr. Test Doctor",
-                    "testdoctor",
-                    "temporary",
-                    "01000000000",
-                    "doctor@test.com",
-                    Role.DOCTOR
-            );
-
-
-            // ==========================================
-            // 6. INSERT TEST MEDICAL RECORDS
-            // ==========================================
-
-            medicalRecordRepository.save(
-                    new MedicalRecord(
-                            "MR-001",
-                            "PAT-001",
-                            List.of("Dust"),
-                            List.of("None"),
-                            "Patient has a history of recurring headaches.",
-                            LocalDateTime.now()
-                    )
-            );
-
-            medicalRecordRepository.save(
-                    new MedicalRecord(
-                            "MR-002",
-                            "PAT-002",
-                            List.of("Penicillin"),
-                            List.of("Asthma"),
-                            "Patient has a history of asthma.",
-                            LocalDateTime.now()
-                    )
-            );
+                ReportService reportService =
+                        new ReportService(
+                                invoiceRepository,
+                                userRepository,
+                                medicationRepository,
+                                patientRepository,
+                                appointmentsSupplier,
+                                waitingCountSupplier,
+                                clock
+                        );
 
 
-            // ==========================================
-            // 7. INSERT TEST CONSULTATIONS
-            // ==========================================
+                // 3. Initialize Medical Record Proxy
 
-            VitalSigns normalVitals = new VitalSigns(
-                    37.0,
-                    120,
-                    80,
-                    75,
-                    16,
-                    98.0,
-                    65.0,
-                    170.0
-            );
-
-            VitalSigns highVitals = new VitalSigns(
-                    38.2,
-                    140,
-                    90,
-                    95,
-                    20,
-                    94.0,
-                    70.0,
-                    175.0
-            );
+                MedicalRecordProxy medicalRecordProxy =
+                        new MedicalRecordProxy(
+                                new RealMedicalRecordAccess(
+                                        consultationService
+                                )
+                        );
 
 
-            var consultation1 = clinicalFacade.createConsultation(
-                    "CON-001",
-                    "APT-001",
-                    "PAT-001",
-                    "DOC-001",
-                    LocalDateTime.now(),
-                    "Headache and dizziness",
-                    "Patient reports recurring headaches.",
-                    normalVitals
-            );
+                // 4. Initialize Facades
+
+                ClinicalPharmacyFacade clinicalFacade =
+                        new ClinicalPharmacyFacade(
+                                consultationService,
+                                inventoryService,
+                                pharmacyService,
+                                medicalRecordProxy
+                        );
+
+                ReportsFacade reportsFacade =
+                        new DefaultReportsFacade(reportService);
 
 
-            var consultation2 = clinicalFacade.createConsultation(
-                    "CON-002",
-                    "APT-002",
-                    "PAT-002",
-                    "DOC-002",
-                    LocalDateTime.now().minusDays(1),
-                    "Fever and fatigue",
-                    "Patient reports fever and general fatigue.",
-                    highVitals
-            );
+                // 5. Temporary test user
+                // Replace with your actual login integration later.
 
-
-            // ==========================================
-            // 8. CHECK TEST DATA
-            // ==========================================
-
-            if (consultation1.isOk()) {
-                System.out.println("CON-001 created successfully.");
-            } else {
-                System.out.println(
-                        "Failed to create CON-001: "
-                        + consultation1.getError()
+                User testDoctor = new User(
+                        "DOC-001",
+                        "Dr. Test Doctor",
+                        "testdoctor",
+                        "temporary",
+                        "01000000000",
+                        "doctor@test.com",
+                        Role.DOCTOR
                 );
-            }
 
-            if (consultation2.isOk()) {
-                System.out.println("CON-002 created successfully.");
-            } else {
-                System.out.println(
-                        "Failed to create CON-002: "
-                        + consultation2.getError()
+
+                // 6. Open MainFrame and hook ReportsPanel into your existing Reports button
+
+                MainFrame frame = new MainFrame(
+                        clinicalFacade,
+                        testDoctor
                 );
+
+                ReportsPanel reportsPanel = new ReportsPanel(reportsFacade);
+                // Inside MainFrame, register `reportsPanel` in your content card/tab panel
+                // and attach `reportsPanel.loadDashboard()` + view switch to your existing Reports button.
+
+                frame.setLocationRelativeTo(null);
+                frame.setVisible(true);
+
+                System.out.println("Application window opened successfully.");
+
+            } catch (Exception e) {
+
+                System.err.println("Failed to start the application:");
+                e.printStackTrace();
+
             }
-
-
-            // ==========================================
-            // 9. LAUNCH GUI
-            // ==========================================
-
-            MainFrame frame = new MainFrame(
-                    clinicalFacade,
-                    testDoctor
-            );
-
-            frame.setVisible(true);
 
         });
     }
