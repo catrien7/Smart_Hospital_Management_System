@@ -22,13 +22,17 @@ public class QueueService {
     private final TokenGenerator tokenGenerator;
     private QueueStrategy queueStrategy;
 
-    public QueueService(QueueRepository queueRepository, TokenGenerator tokenGenerator, QueueStrategy queueStrategy) {
+    private final AppointmentService appointmentService;
+
+    public QueueService(QueueRepository queueRepository, TokenGenerator tokenGenerator, QueueStrategy queueStrategy, AppointmentService appointmentService) {
 
         this.queueRepository = Objects.requireNonNull(queueRepository);
 
         this.tokenGenerator = Objects.requireNonNull(tokenGenerator);
 
         this.queueStrategy = Objects.requireNonNull(queueStrategy);
+
+        this.appointmentService= Objects.requireNonNull(appointmentService);
     }
 
     // Add a checked-in patient to the queue.
@@ -110,6 +114,8 @@ public class QueueService {
 
         QueueEntry entry = getEntry(token);
 
+        appointmentService.startAppointment(entry.getAppointmentId());
+
         entry.startService();
 
         queueRepository.update(entry);
@@ -119,6 +125,8 @@ public class QueueService {
     public void completeService(String token) {
 
         QueueEntry entry = getEntry(token);
+
+        appointmentService.completeAppointment(entry.getAppointmentId());
 
         entry.complete();
 

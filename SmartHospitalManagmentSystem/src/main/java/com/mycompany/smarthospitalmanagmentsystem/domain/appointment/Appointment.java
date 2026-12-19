@@ -1,6 +1,8 @@
 package com.mycompany.smarthospitalmanagmentsystem.domain.appointment;
 
 import java.util.Objects;
+import java.io.IOException;
+import java.io.ObjectInputStream;
 import java.io.Serializable;
 //import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -28,7 +30,7 @@ public class Appointment implements Serializable{
         this.doctorId = Objects.requireNonNull(doctorId);
 
 
-        if (durationMinutes <= 0) {
+        if (duration <= 0) {
             throw new IllegalArgumentException(
                 "Duration must be positive."
             );
@@ -38,7 +40,7 @@ public class Appointment implements Serializable{
         this.durationMinutes = durationMinutes;
 
         this.status = AppointmentStatus.BOOKED;
-        this.state = new ScheduledState(this);
+        this.state = status.createState(this);
   
     }
     
@@ -104,6 +106,13 @@ public class Appointment implements Serializable{
         Appointment.noOfApp = noOfApp;
     }
 
+    private void readObject(ObjectInputStream in)
+        throws IOException, ClassNotFoundException {
+
+            in.defaultReadObject();
+            state = status.createState(this);
+    }
+
     //Getters ==================================
     public String getId() { return id; }
     public String getPatientId() { return patientId; }
@@ -126,6 +135,8 @@ public class Appointment implements Serializable{
     public static int getNoOfApp() {
         return noOfApp;
     }
+
+
 
 }
 
