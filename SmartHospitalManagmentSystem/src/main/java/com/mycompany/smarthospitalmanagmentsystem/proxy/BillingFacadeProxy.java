@@ -1,19 +1,11 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.mycompany.smarthospitalmanagmentsystem.proxy;
-
-/**
- *
- * @author youssra67
- */
 
 import com.mycompany.smarthospitalmanagmentsystem.billing.billingDomain.Invoice;
 import com.mycompany.smarthospitalmanagmentsystem.billing.billingDomain.InvoiceItem;
 import com.mycompany.smarthospitalmanagmentsystem.billing.billingDomain.Payment;
 import com.mycompany.smarthospitalmanagmentsystem.billing.billingDomain.PaymentMethod;
 import com.mycompany.smarthospitalmanagmentsystem.billing.discount.DiscountStrategy;
+import com.mycompany.smarthospitalmanagmentsystem.domain.people.Patient.Patient;
 import com.mycompany.smarthospitalmanagmentsystem.facade.BillingFacade;
 import com.mycompany.smarthospitalmanagmentsystem.staff.User;
 import com.mycompany.smarthospitalmanagmentsystem.util.Result;
@@ -74,6 +66,24 @@ public class BillingFacadeProxy implements BillingFacade {
             return Result.fail(denied);
         }
         return real.fixedDiscount(amount);
+    }
+
+    @Override
+    public Result<List<Patient>> searchPatients(String text) {
+        ErrorCode denied = denial(PermissionEnum.INVOICE_CREATE);
+        if (denied != null) {
+            return Result.fail(denied);
+        }
+        return real.searchPatients(text);
+    }
+
+    @Override
+    public Result<Patient> findPatient(String patientId) {
+        ErrorCode denied = denial(PermissionEnum.INVOICE_CREATE);
+        if (denied != null) {
+            return Result.fail(denied);
+        }
+        return real.findPatient(patientId);
     }
 
     @Override

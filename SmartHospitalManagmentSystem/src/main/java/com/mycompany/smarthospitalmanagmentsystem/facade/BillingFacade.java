@@ -13,6 +13,7 @@ import com.mycompany.smarthospitalmanagmentsystem.billing.billingDomain.InvoiceI
 import com.mycompany.smarthospitalmanagmentsystem.billing.billingDomain.Payment;
 import com.mycompany.smarthospitalmanagmentsystem.billing.billingDomain.PaymentMethod;
 import com.mycompany.smarthospitalmanagmentsystem.billing.discount.DiscountStrategy;
+import com.mycompany.smarthospitalmanagmentsystem.domain.people.Patient.Patient;
 import com.mycompany.smarthospitalmanagmentsystem.util.Result;
 
 import java.math.BigDecimal;
@@ -26,6 +27,11 @@ public interface BillingFacade {
     Result<DiscountStrategy> percentageDiscount(BigDecimal percent);
 
     Result<DiscountStrategy> fixedDiscount(BigDecimal amount);
+
+    /** Patients matching the text (name, phone or ID); blank text returns everyone. */
+    Result<List<Patient>> searchPatients(String text);
+
+    Result<Patient> findPatient(String patientId);
 
     Result<Invoice> addItem(String invoiceId, InvoiceItem item);
 

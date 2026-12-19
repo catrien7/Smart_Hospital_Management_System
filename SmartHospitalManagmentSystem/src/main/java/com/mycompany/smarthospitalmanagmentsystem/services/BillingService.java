@@ -29,18 +29,23 @@ import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import com.mycompany.smarthospitalmanagmentsystem.domain.people.Patient.Patient;
 import com.mycompany.smarthospitalmanagmentsystem.repository.InvoiceRepository;
+import com.mycompany.smarthospitalmanagmentsystem.repository.patientsRepositry;
 
 public class BillingService {
 
     private static final BigDecimal HUNDRED = BigDecimal.valueOf(100);
 
     private final InvoiceRepository invoices;
+    private final patientsRepositry patients;
     private final IdGenerator ids;
     private final Clock clock;
 
-    public BillingService(InvoiceRepository invoices, IdGenerator ids, Clock clock) {
+    public BillingService(InvoiceRepository invoices, patientsRepositry patients,
+            IdGenerator ids, Clock clock) {
         this.invoices = invoices;
+        this.patients = patients;
         this.ids = ids;
         this.clock = clock;
     }
@@ -48,6 +53,12 @@ public class BillingService {
     // creating invoices
     public Result<Invoice> generateInvoice(String patientId, String consultationId,
             List<InvoiceItem> items, DiscountStrategy discount) {
+        if (patientId == null || patientId.isBlank()) {
+            return Result.fail(InvoiceError.PATIENT_REQUIRED);
+        }
+        if (patients.findById(patientId).isEmpty()) {
+            return Result.fail(InvoiceError.PATIENT_NOT_FOUND);
+        }
         InvoiceBuilder builder = new InvoiceBuilder(ids)
                 .forPatient(patientId)
                 .forConsultation(consultationId)
@@ -128,6 +139,15 @@ public class BillingService {
         copy.addPayment(payment);         // state transition happens inside the copy
         invoices.save(copy);              // if this throws, the original is untouched
         return Result.ok(copy);
+    }
+
+    // patients (used by the billing screen to pick who an invoice is for)
+    public List<Patient> searchPatients(String text) {
+        return patients.search(text);
+    }
+
+    public Optional<Patient> findPatient(String patientId) {
+        return patients.findById(patientId);
     }
 
     public Optional<Invoice> findById(String id) {

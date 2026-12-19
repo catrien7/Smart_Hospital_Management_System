@@ -12,8 +12,10 @@ import com.mycompany.smarthospitalmanagmentsystem.billing.billingDomain.Invoice;
 import com.mycompany.smarthospitalmanagmentsystem.billing.billingDomain.InvoiceItem;
 import com.mycompany.smarthospitalmanagmentsystem.billing.billingDomain.Payment;
 import com.mycompany.smarthospitalmanagmentsystem.billing.billingDomain.PaymentMethod;
+import com.mycompany.smarthospitalmanagmentsystem.billing.discount.*;
 import com.mycompany.smarthospitalmanagmentsystem.billing.discount.DiscountStrategy;
 import com.mycompany.smarthospitalmanagmentsystem.services.BillingService;
+import com.mycompany.smarthospitalmanagmentsystem.domain.people.Patient.Patient;
 import com.mycompany.smarthospitalmanagmentsystem.util.Result;
 import com.mycompany.smarthospitalmanagmentsystem.util.errors.InvoiceError;
 
@@ -43,6 +45,18 @@ public class DefaultBillingFacade implements BillingFacade {
     @Override
     public Result<DiscountStrategy> fixedDiscount(BigDecimal amount) {
         return SafeCall.run(() -> billing.fixedDiscount(amount));
+    }
+
+    @Override
+    public Result<List<Patient>> searchPatients(String text) {
+        return SafeCall.run(() -> Result.ok(billing.searchPatients(text)));
+    }
+
+    @Override
+    public Result<Patient> findPatient(String patientId) {
+        return SafeCall.run(() -> billing.findPatient(patientId)
+                .map(Result::ok)
+                .orElseGet(() -> Result.fail(InvoiceError.PATIENT_NOT_FOUND)));
     }
 
     @Override

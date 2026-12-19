@@ -22,6 +22,7 @@ import com.mycompany.smarthospitalmanagmentsystem.report.reportGUI.DateRange;
 import com.mycompany.smarthospitalmanagmentsystem.report.reportGUI.ReportResult;
 import com.mycompany.smarthospitalmanagmentsystem.report.reportGUI.ReportType;
 import com.mycompany.smarthospitalmanagmentsystem.repository.*;
+import com.mycompany.smarthospitalmanagmentsystem.domain.people.Patient.Patient;
 import com.mycompany.smarthospitalmanagmentsystem.services.BillingService;
 import com.mycompany.smarthospitalmanagmentsystem.services.DepartmentService;
 import com.mycompany.smarthospitalmanagmentsystem.services.ReportService;
@@ -84,7 +85,7 @@ public class BackEndTest {
         // ---------- services ----------
         DepartmentService departments = new DepartmentService(departmentRepo, ids);
         StaffService staff = new StaffService(userRepo, departmentRepo, new PlainTextPasswordHasher(), ids);
-        BillingService billing = new BillingService(invoiceRepo, ids, clock);
+        BillingService billing = new BillingService(invoiceRepo, patientRepo, ids, clock);
 
         Function<DateRange, List<AppointmentInfo>> appointments = range -> List.of();  // until appointments exist
         IntSupplier waiting = () -> 0;                                                  // until the queue exists
@@ -100,9 +101,9 @@ public class BackEndTest {
         // ---------- smoke test ----------
         testDepartments(departments);
         String doctorId = testStaff(staff, departments);
-        testBilling(billing, ids, clock);
+        testBilling(billing, patientRepo);
         testReports(reports, clock);
-        testSaveFailure(ids, clock);
+        testSaveFailure(patientRepo, ids, clock);
         staff.deactivateStaff(doctorId);   // keep the doctor list tidy between runs
 
         System.out.println();
@@ -221,8 +222,11 @@ public class BackEndTest {
 
     // ------------------------------------------------------------------ billing
 
-    private static void testBilling(BillingService billing, IdGenerator ids, Clock clock) {
+    private static void testBilling(BillingService billing, patientsRepositry patientRepo) {
         section("Billing");
+        if (!patientRepo.doesExist("P-TEST")) {
+            patientRepo.addPatient(new Patient("P-TEST", "Test Patient", 30, "01000000000", "Cairo", "t@x.com"));
+        }
         List<InvoiceItem> items = List.of(
                 new InvoiceItem("Consultation", ItemType.CONSULTATION, new BigDecimal("500"), 1),
                 new InvoiceItem("Paracetamol", ItemType.MEDICATION, new BigDecimal("40"), 5));
@@ -231,6 +235,10 @@ public class BackEndTest {
                 billing.percentageDiscount(new BigDecimal("150")).getError() == InvoiceError.DISCOUNT_OUT_OF_RANGE);
         check("blank patient rejected",
                 billing.generateInvoice(" ", null, items, null).getError() == InvoiceError.PATIENT_REQUIRED);
+        check("unknown patient rejected",
+                billing.generateInvoice("P-NOBODY", null, items, null).getError() == InvoiceError.PATIENT_NOT_FOUND);
+        check("patient search finds the test patient", billing.searchPatients("test pat").size() >= 1);
+        check("findPatient returns it by ID", billing.findPatient("P-TEST").isPresent());
         check("empty item list rejected",
                 billing.generateInvoice("P-TEST", null, List.of(), null).getError() == InvoiceError.NO_ITEMS);
 
@@ -310,10 +318,10 @@ public class BackEndTest {
 
     // ------------------------------------------------------------------ failure scenario
 
-    private static void testSaveFailure(IdGenerator ids, Clock clock) {
+    private static void testSaveFailure(patientsRepositry patientRepo, IdGenerator ids, Clock clock) {
         section("Unexpected failure: saving fails");
         InvoiceRepository failingRepo = new FileInvoiceRepository(new FailingStorage<>(), "unused.ser");
-        BillingService failingBilling = new BillingService(failingRepo, ids, clock);
+        BillingService failingBilling = new BillingService(failingRepo, patientRepo, ids, clock);
 
         boolean threw = false;
         try {
