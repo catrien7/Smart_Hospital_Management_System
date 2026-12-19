@@ -1,6 +1,6 @@
 package com.mycompany.smarthospitalmanagmentsystem.domain.queue;
 
-import com.mycompany.smarthospitalmanagmentsystem.validation;
+import com.mycompany.smarthospitalmanagmentsystem.validation.Validator;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.Objects;
@@ -25,10 +25,10 @@ public class QueueEntry implements Serializable {
 
     public QueueEntry(String token, String patientId, String appointmentId, String doctorId, Priority priority) {
 
-        this.token = Validator.requireText(token, "Token");
-        this.patientId = Validator.requireText(patientId, "Patient ID");
-        this.appointmentId = Validator.requireText(appointmentId, "Appointment ID");
-        this.doctorId = Validator.requireText(doctorId, "Doctor ID");
+        this.token = Validator.requiredText(token, "Token");
+        this.patientId = Validator.requiredText(patientId, "Patient ID");
+        this.appointmentId = Validator.requiredText(appointmentId, "Appointment ID");
+        this.doctorId = Validator.requiredText(doctorId, "Doctor ID");
         this.priority = Objects.requireNonNull(priority);
 
         this.arrivalTime = LocalDateTime.now();

@@ -1,5 +1,6 @@
 package com.mycompany.smarthospitalmanagmentsystem.strategy.queue;
 
+import com.mycompany.smarthospitalmanagmentsystem.staff.strategy.queue.*;
 import com.mycompany.smarthospitalmanagmentsystem.domain.queue.QueueEntry;
 import com.mycompany.smarthospitalmanagmentsystem.domain.queue.QueueStatus;
 
