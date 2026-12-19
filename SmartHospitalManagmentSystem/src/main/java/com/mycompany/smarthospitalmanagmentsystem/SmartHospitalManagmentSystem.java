@@ -1,7 +1,5 @@
 package com.mycompany.smarthospitalmanagmentsystem;
 
-import com.mycompany.smarthospitalmanagmentsystem.domain.clinical.MedicalRecord;
-import com.mycompany.smarthospitalmanagmentsystem.domain.clinical.VitalSigns;
 import com.mycompany.smarthospitalmanagmentsystem.facade.ClinicalPharmacyFacade;
 import com.mycompany.smarthospitalmanagmentsystem.gui.common.MainFrame;
 import com.mycompany.smarthospitalmanagmentsystem.proxy.MedicalRecordProxy;
@@ -12,7 +10,6 @@ import com.mycompany.smarthospitalmanagmentsystem.staff.User;
 import com.mycompany.smarthospitalmanagmentsystem.util.Role;
 
 import javax.swing.SwingUtilities;
-import java.time.LocalDateTime;
 import java.util.List;
 
 public class SmartHospitalManagmentSystem {
@@ -24,6 +21,9 @@ public class SmartHospitalManagmentSystem {
             // ==========================================
             // 1. CREATE REPOSITORIES
             // ==========================================
+
+            patientsRepositry patientRepository =
+                    new patientsRepositry();
 
             ConsultationRepository consultationRepository =
                     new ConsultationRepository();
@@ -50,7 +50,8 @@ public class SmartHospitalManagmentSystem {
                             consultationRepository,
                             medicalRecordRepository,
                             testRequestRepository,
-                            prescriptionRepository
+                            prescriptionRepository,
+                            patientRepository
                     );
 
             InventoryService inventoryService =
@@ -64,17 +65,26 @@ public class SmartHospitalManagmentSystem {
 
 
             // ==========================================
-            // 3. CREATE MEDICAL RECORD PROXY
+            // 3. INITIALIZE DEMONSTRATION MEDICATIONS
+            // ==========================================
+
+            seedDemoMedications(inventoryService);
+
+
+            // ==========================================
+            // 4. CREATE MEDICAL RECORD PROXY
             // ==========================================
 
             MedicalRecordProxy medicalRecordProxy =
                     new MedicalRecordProxy(
-                            new RealMedicalRecordAccess(consultationService)
+                            new RealMedicalRecordAccess(
+                                    consultationService
+                            )
                     );
 
 
             // ==========================================
-            // 4. CREATE FACADE
+            // 5. CREATE FACADE
             // ==========================================
 
             ClinicalPharmacyFacade clinicalFacade =
@@ -87,7 +97,8 @@ public class SmartHospitalManagmentSystem {
 
 
             // ==========================================
-            // 5. CREATE TEMPORARY TEST USER
+            // 6. TEMPORARY TEST USER
+            // Keep this until login integration is ready.
             // ==========================================
 
             User testDoctor = new User(
@@ -102,108 +113,7 @@ public class SmartHospitalManagmentSystem {
 
 
             // ==========================================
-            // 6. INSERT TEST MEDICAL RECORDS
-            // ==========================================
-
-            medicalRecordRepository.save(
-                    new MedicalRecord(
-                            "MR-001",
-                            "PAT-001",
-                            List.of("Dust"),
-                            List.of("None"),
-                            "Patient has a history of recurring headaches.",
-                            LocalDateTime.now()
-                    )
-            );
-
-            medicalRecordRepository.save(
-                    new MedicalRecord(
-                            "MR-002",
-                            "PAT-002",
-                            List.of("Penicillin"),
-                            List.of("Asthma"),
-                            "Patient has a history of asthma.",
-                            LocalDateTime.now()
-                    )
-            );
-
-
-            // ==========================================
-            // 7. INSERT TEST CONSULTATIONS
-            // ==========================================
-
-            VitalSigns normalVitals = new VitalSigns(
-                    37.0,
-                    120,
-                    80,
-                    75,
-                    16,
-                    98.0,
-                    65.0,
-                    170.0
-            );
-
-            VitalSigns highVitals = new VitalSigns(
-                    38.2,
-                    140,
-                    90,
-                    95,
-                    20,
-                    94.0,
-                    70.0,
-                    175.0
-            );
-
-
-            var consultation1 = clinicalFacade.createConsultation(
-                    "CON-001",
-                    "APT-001",
-                    "PAT-001",
-                    "DOC-001",
-                    LocalDateTime.now(),
-                    "Headache and dizziness",
-                    "Patient reports recurring headaches.",
-                    normalVitals
-            );
-
-
-            var consultation2 = clinicalFacade.createConsultation(
-                    "CON-002",
-                    "APT-002",
-                    "PAT-002",
-                    "DOC-002",
-                    LocalDateTime.now().minusDays(1),
-                    "Fever and fatigue",
-                    "Patient reports fever and general fatigue.",
-                    highVitals
-            );
-
-
-            // ==========================================
-            // 8. CHECK TEST DATA
-            // ==========================================
-
-            if (consultation1.isOk()) {
-                System.out.println("CON-001 created successfully.");
-            } else {
-                System.out.println(
-                        "Failed to create CON-001: "
-                        + consultation1.getError()
-                );
-            }
-
-            if (consultation2.isOk()) {
-                System.out.println("CON-002 created successfully.");
-            } else {
-                System.out.println(
-                        "Failed to create CON-002: "
-                        + consultation2.getError()
-                );
-            }
-
-
-            // ==========================================
-            // 9. LAUNCH GUI
+            // 7. LAUNCH APPLICATION
             // ==========================================
 
             MainFrame frame = new MainFrame(
@@ -214,5 +124,89 @@ public class SmartHospitalManagmentSystem {
             frame.setVisible(true);
 
         });
+    }
+
+
+    // ==========================================
+    // INITIALIZE MEDICATIONS ONLY ON FIRST RUN
+    // ==========================================
+
+    private static void seedDemoMedications(
+            InventoryService inventoryService) {
+
+        var result = inventoryService.getAllMedications();
+
+        if (!result.isOk()) {
+            System.err.println(
+                    "Could not load medication inventory."
+            );
+            return;
+        }
+
+        // Do not insert the demonstration data again
+        // if medications already exist.
+        if (!result.getValue().isEmpty()) {
+            return;
+        }
+
+        System.out.println(
+                "Initializing demonstration medication inventory..."
+        );
+
+        inventoryService.addMedication(
+                "MED-001",
+                "Paracetamol",
+                "500 mg",
+                "Tablet",
+                "As prescribed",
+                2.50,
+                100,
+                20,
+                true,
+                "Demonstration data"
+        );
+
+        inventoryService.addMedication(
+                "MED-002",
+                "Ibuprofen",
+                "400 mg",
+                "Tablet",
+                "As prescribed",
+                3.00,
+                80,
+                15,
+                true,
+                "Demonstration data"
+        );
+
+        inventoryService.addMedication(
+                "MED-003",
+                "Omeprazole",
+                "20 mg",
+                "Capsule",
+                "As prescribed",
+                4.00,
+                60,
+                10,
+                true,
+                "Demonstration data"
+        );
+
+        inventoryService.addMedication(
+                "MED-004",
+                "Amoxicillin",
+                "250 mg",
+                "Capsule",
+                "As prescribed",
+                5.00,
+                50,
+                10,
+                true,
+                "Demonstration data"
+        );
+
+        System.out.println(
+                "Demonstration medications initialized."
+        );
     }
 }

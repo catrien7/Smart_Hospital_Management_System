@@ -3,8 +3,9 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 import com.mycompany.smarthospitalmanagmentsystem.validation.Validator;
+import java.io.Serializable;
 
-public class MedicalRecord {
+public class MedicalRecord implements Serializable {
 
 private final String recordId; 
 private final String patientId;
