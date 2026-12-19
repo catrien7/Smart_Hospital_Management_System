@@ -1,9 +1,12 @@
+
 package com.mycompany.smarthospitalmanagmentsystem;
+
 
 import com.mycompany.smarthospitalmanagmentsystem.DataPreservation.FileHandler;
 import com.mycompany.smarthospitalmanagmentsystem.DataPreservation.Storage;
 import com.mycompany.smarthospitalmanagmentsystem.billing.billingDomain.Invoice;
 import com.mycompany.smarthospitalmanagmentsystem.facade.BillingFacade;
+
 import com.mycompany.smarthospitalmanagmentsystem.facade.ClinicalPharmacyFacade;
 import com.mycompany.smarthospitalmanagmentsystem.facade.DefaultBillingFacade;
 import com.mycompany.smarthospitalmanagmentsystem.facade.DefaultReportsFacade;
@@ -44,6 +47,7 @@ public class SmartHospitalManagmentSystem {
             try {
 
                 // 1. Initialize repositories
+
                 patientsRepositry patientRepository
                         = new patientsRepositry();
 
@@ -58,6 +62,7 @@ public class SmartHospitalManagmentSystem {
 
                 PrescriptionRepository prescriptionRepository
                         = new PrescriptionRepository();
+
 
                 MedicationRepository medicationRepository
                         = new MedicationRepository();
@@ -203,6 +208,7 @@ public class SmartHospitalManagmentSystem {
 
                 loginFrame.setContentPane(loginPanel);
                 loginFrame.setVisible(true);
+
 
             } catch (Exception e) {
 

@@ -15,17 +15,38 @@ public class ConsultationService {
     private final MedicalRecordRepository medicalRecordRepository;
     private final TestRequestRepository testRequestRepository;
     private final PrescriptionRepository prescriptionRepository;
+    private final patientsRepositry patientRepository;
 
+    // Original constructor retained for compatibility.
+    // Patient existence validation is not performed when this constructor is used.
     public ConsultationService(
             ConsultationRepository consultationRepository,
             MedicalRecordRepository medicalRecordRepository,
             TestRequestRepository testRequestRepository,
             PrescriptionRepository prescriptionRepository) {
 
+        this(
+                consultationRepository,
+                medicalRecordRepository,
+                testRequestRepository,
+                prescriptionRepository,
+                null
+        );
+    }
+
+    // Constructor with patient repository.
+    public ConsultationService(
+            ConsultationRepository consultationRepository,
+            MedicalRecordRepository medicalRecordRepository,
+            TestRequestRepository testRequestRepository,
+            PrescriptionRepository prescriptionRepository,
+            patientsRepositry patientRepository) {
+
         this.consultationRepository = consultationRepository;
         this.medicalRecordRepository = medicalRecordRepository;
         this.testRequestRepository = testRequestRepository;
         this.prescriptionRepository = prescriptionRepository;
+        this.patientRepository = patientRepository;
     }
 
     // 1. Create consultation
@@ -38,6 +59,16 @@ public class ConsultationService {
             String chiefComplaint,
             String notes,
             VitalSigns vitalSigns) {
+
+        // Validate that the patient exists.
+        if (patientRepository != null) {
+
+            if (patientId == null || patientId.isBlank()
+                    || !patientRepository.doesExist(patientId.trim())) {
+
+                return Result.fail(ClinicalServiceError.INVALID_DATA);
+            }
+        }
 
         try {
             Consultation consultation = new Consultation(
@@ -69,7 +100,7 @@ public class ConsultationService {
         }
     }
 
-    
+    // 2. Get consultation by ID
     public Result<Consultation> getConsultationById(
             String consultationId) {
 
@@ -85,7 +116,7 @@ public class ConsultationService {
                                 ClinicalServiceError.CONSULTATION_NOT_FOUND));
     }
 
-    // 3. Get patient consultations
+    // 3. Get all consultations for a patient
     public Result<List<Consultation>> getPatientConsultations(
             String patientId) {
 
@@ -98,7 +129,7 @@ public class ConsultationService {
                 consultationRepository.findByPatientId(patientId.trim()));
     }
 
-    
+    // 4. Get a patient's medical record
     public Result<MedicalRecord> getMedicalRecord(String patientId) {
 
         if (patientId == null || patientId.isBlank()) {
@@ -113,7 +144,7 @@ public class ConsultationService {
                                 ClinicalServiceError.MEDICAL_RECORD_NOT_FOUND));
     }
 
-    
+    // 5. Update a patient's medical record
     public Result<MedicalRecord> updateMedicalRecord(
             String patientId,
             List<String> allergies,
@@ -147,7 +178,7 @@ public class ConsultationService {
         }
     }
 
-    
+    // 6. Create a test request
     public Result<TestRequest> createTestRequest(
             String requestId,
             String consultationId,
@@ -194,7 +225,7 @@ public class ConsultationService {
         }
     }
 
-    
+    // 7. Get test requests for a consultation
     public Result<List<TestRequest>> getConsultationTestRequests(
             String consultationId) {
 
@@ -210,7 +241,7 @@ public class ConsultationService {
                         consultationId.trim()));
     }
 
-   
+    // 8. Create a prescription
     public Result<Prescription> createPrescription(
             String prescriptionId,
             String consultationId,
@@ -257,7 +288,7 @@ public class ConsultationService {
         }
     }
 
-    
+    // 9. Complete a consultation
     public Result<Consultation> completeConsultation(
             String consultationId) {
 
@@ -283,9 +314,9 @@ public class ConsultationService {
         return Result.ok(completedConsultation);
     }
 
-  
-public Result<List<Consultation>> getAllConsultations() {
+    // 10. Get all consultations
+    public Result<List<Consultation>> getAllConsultations() {
 
-    return Result.ok(consultationRepository.findAll());
-}
+        return Result.ok(consultationRepository.findAll());
+    }
 }

@@ -3,9 +3,11 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 import com.mycompany.smarthospitalmanagmentsystem.validation.Validator;
+import java.io.Serializable;
 
-public class MedicalRecord {
+public class MedicalRecord implements Serializable {
 
+  private static final long serialVersionUID = 1L; 
 private final String recordId; 
 private final String patientId;
 private final List<String> allergies;

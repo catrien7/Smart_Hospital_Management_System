@@ -10,6 +10,9 @@ public class Validator {
     }
 
     public static String requiredText(String value, String fieldName) {
+
+        Objects.requireNonNull(value, fieldName + " cannot be null");
+
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException(
                     fieldName + " cannot be empty."
