@@ -13,6 +13,9 @@ data/
 *.dat
 *.dat.bak
 *.dat.tmp
+data/
+*.ser
+*.tmp
 
 # OS
 .DS_Store

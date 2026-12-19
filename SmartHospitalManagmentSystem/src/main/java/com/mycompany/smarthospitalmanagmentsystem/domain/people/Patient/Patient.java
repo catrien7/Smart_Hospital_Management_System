@@ -1,21 +1,23 @@
 package com.mycompany.smarthospitalmanagmentsystem.domain.people.Patient;
+
 import com.mycompany.smarthospitalmanagmentsystem.domain.people.Person.*;
-import com.mycompany.smarthospitalmanagmentsystem.validation.GenerateID;
+import java.util.Objects;
 
 public class Patient extends Person {
-    private int Patientid;
-    
-    public Patient(String name,int age, int phoneNumber, String address, String email) {
-        super(name,age, phoneNumber, address, email);
-        Patientid=GenerateID.generatePatientId();    
-    
+    private static final long serialVersionUID = 1L;
+
+    private final String patientId;      // "P-001"
+
+    public Patient(String patientId, String name, int age, String phoneNumber,
+                   String address, String email) {
+        super(name, age, phoneNumber, address, email);
+        this.patientId = Objects.requireNonNull(patientId);
     }
 
-    public int getPatientid() {
-        return Patientid;
+    public String getPatientId() { return patientId; }
+
+    @Override public boolean equals(Object o) {
+        return o instanceof Patient p && patientId.equals(p.patientId);
     }
-    
-
-
-
+    @Override public int hashCode() { return patientId.hashCode(); }
 }
