@@ -4,42 +4,65 @@
  */
 package com.mycompany.smarthospitalmanagmentsystem.repository;
 
-import com.mycompany.smarthospitalmanagmentsystem.DataPreservation.Storage;
-import com.mycompany.smarthospitalmanagmentsystem.billing.billingDomain.Invoice;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Optional;
 
 /**
  *
  * @author youssra67
  */
-public class FileInvoiceRepository extends FileRepository<Invoice> implements InvoiceRepository {
+import com.mycompany.smarthospitalmanagmentsystem.DataPreservation.FileHandler;
+import com.mycompany.smarthospitalmanagmentsystem.DataPreservation.Storage;
+import com.mycompany.smarthospitalmanagmentsystem.billing.billingDomain.Invoice;
+import com.mycompany.smarthospitalmanagmentsystem.util.errors.StorageException;
 
-    public FileInvoiceRepository(Storage<HashMap<String, Invoice>> storage, String fileName) {
-        super(storage, fileName);
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+public class FileInvoiceRepository implements InvoiceRepository {
+    private final Storage<HashMap<String, Invoice>> fileHandler;
+    private final String fileName;
+    private final Map<String, Invoice> invoices = new LinkedHashMap<>();
+
+    public FileInvoiceRepository(String fileName) {
+        this(new FileHandler<>(), fileName);
+    }
+
+    public FileInvoiceRepository(Storage<HashMap<String, Invoice>> fileHandler, String fileName) {
+        this.fileHandler = fileHandler;
+        this.fileName = fileName;
+        HashMap<String, Invoice> loaded = fileHandler.load(fileName);
+        if (loaded != null) invoices.putAll(loaded);
     }
 
     @Override
-    public void save(Invoice i) {
-        put(i.getId(), i);
-    }
-
-    @Override
-    public Optional<Invoice> findById(String id) {
-        return get(id);
-    }
-
-    @Override
-    public List<Invoice> findAll() {
-        return all();
-    }
-
-    @Override
-    public List<Invoice> findByPatientId(String patientId) {
-        if (patientId == null) {
-            return List.of();
+    public synchronized void save(Invoice invoice) {
+        Invoice previous = invoices.put(invoice.getId(), invoice);
+        try {
+            fileHandler.save(new LinkedHashMap<>(invoices), fileName);
+        } catch (StorageException e) {
+            if (previous == null) invoices.remove(invoice.getId());
+            else invoices.put(invoice.getId(), previous);
+            throw e;
         }
-        return all().stream().filter(i -> patientId.equals(i.getPatientId())).toList();
+    }
+
+    @Override
+    public synchronized Optional<Invoice> findById(String id) {
+        return Optional.ofNullable(invoices.get(id));
+    }
+
+    @Override
+    public synchronized List<Invoice> findAll() {
+        return List.copyOf(invoices.values());
+    }
+
+    @Override
+    public synchronized List<Invoice> findByPatientId(String patientId) {
+        if (patientId == null) return List.of();
+        return invoices.values().stream()
+                .filter(i -> patientId.equals(i.getPatientId()))
+                .toList();
     }
 }

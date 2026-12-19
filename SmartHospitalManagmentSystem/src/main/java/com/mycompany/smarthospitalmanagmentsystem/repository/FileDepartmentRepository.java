@@ -8,6 +8,8 @@ package com.mycompany.smarthospitalmanagmentsystem.repository;
  *
  * @author youssra67
  */
+
+import com.mycompany.smarthospitalmanagmentsystem.DataPreservation.FileHandler;
 import com.mycompany.smarthospitalmanagmentsystem.DataPreservation.Storage;
 import com.mycompany.smarthospitalmanagmentsystem.staff.Department;
 import com.mycompany.smarthospitalmanagmentsystem.util.errors.StorageException;
@@ -18,18 +20,49 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-public class FileDepartmentRepository extends FileRepository<Department> implements DepartmentRepository {
-    public FileDepartmentRepository(Storage<HashMap<String, Department>> storage, String fileName) {
-        super(storage, fileName);
+public class FileDepartmentRepository implements DepartmentRepository {
+    private final Storage<HashMap<String, Department>> fileHandler;
+    private final String fileName;
+    private final Map<String, Department> departments = new LinkedHashMap<>();
+
+    public FileDepartmentRepository(String fileName) {
+        this(new FileHandler<>(), fileName);
     }
 
-    @Override public void save(Department d)                { put(d.getId(), d); }
-    @Override public Optional<Department> findById(String id){ return get(id); }
-    @Override public List<Department> findAll()             { return all(); }
+    public FileDepartmentRepository(Storage<HashMap<String, Department>> fileHandler, String fileName) {
+        this.fileHandler = fileHandler;
+        this.fileName = fileName;
+        HashMap<String, Department> loaded = fileHandler.load(fileName);
+        if (loaded != null) departments.putAll(loaded);
+    }
 
-    @Override public boolean existsByName(String name) {
+    @Override
+    public synchronized void save(Department department) {
+        Department previous = departments.put(department.getId(), department);
+        try {
+            fileHandler.save(new LinkedHashMap<>(departments), fileName);
+        } catch (StorageException e) {
+            if (previous == null) departments.remove(department.getId());
+            else departments.put(department.getId(), previous);
+            throw e;
+        }
+    }
+
+    @Override
+    public synchronized Optional<Department> findById(String id) {
+        return Optional.ofNullable(departments.get(id));
+    }
+
+    @Override
+    public synchronized List<Department> findAll() {
+        return List.copyOf(departments.values());
+    }
+
+    @Override
+    public synchronized boolean existsByName(String name) {
         if (name == null) return false;
         String wanted = name.trim();
-        return all().stream().anyMatch(d -> d.getName().equalsIgnoreCase(wanted));
+        return departments.values().stream()
+                .anyMatch(d -> d.getName().equalsIgnoreCase(wanted));
     }
 }

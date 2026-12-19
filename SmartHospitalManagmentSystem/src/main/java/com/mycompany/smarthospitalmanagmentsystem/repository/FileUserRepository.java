@@ -10,23 +10,58 @@ package com.mycompany.smarthospitalmanagmentsystem.repository;
  */
 import com.mycompany.smarthospitalmanagmentsystem.DataPreservation.Storage;
 import com.mycompany.smarthospitalmanagmentsystem.staff.User;
-
+import com.mycompany.smarthospitalmanagmentsystem.DataPreservation.FileHandler;
+import com.mycompany.smarthospitalmanagmentsystem.util.errors.*;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
-public class FileUserRepository extends FileRepository<User> implements UserRepository {
-    public FileUserRepository(Storage<HashMap<String, User>> storage, String fileName) {
-        super(storage, fileName);
+public class FileUserRepository implements UserRepository {
+    private final Storage<HashMap<String, User>> fileHandler;
+    private final String fileName;
+    private final Map<String, User> users = new LinkedHashMap<>();
+
+    public FileUserRepository(String fileName) {
+        this(new FileHandler<>(), fileName);
     }
 
-    @Override public void save(User user)              { put(user.getId(), user); }
-    @Override public Optional<User> findById(String id){ return get(id); }
-    @Override public List<User> findAll()              { return all(); }
+    public FileUserRepository(Storage<HashMap<String, User>> fileHandler, String fileName) {
+        this.fileHandler = fileHandler;
+        this.fileName = fileName;
+        HashMap<String, User> loaded = fileHandler.load(fileName);   // null on first run
+        if (loaded != null) users.putAll(loaded);
+    }
 
-    @Override public boolean existsByUsername(String username) {
+    /** Adds a new user, or replaces an existing one with the same ID (this is also the "update"). */
+    @Override
+    public synchronized void save(User user) {
+        User previous = users.put(user.getId(), user);
+        try {
+            fileHandler.save(new LinkedHashMap<>(users), fileName);
+        } catch (StorageException e) {
+            if (previous == null) users.remove(user.getId());     // undo, so memory matches disk
+            else users.put(user.getId(), previous);
+            throw e;
+        }
+    }
+
+    @Override
+    public synchronized Optional<User> findById(String id) {
+        return Optional.ofNullable(users.get(id));
+    }
+
+    @Override
+    public synchronized List<User> findAll() {
+        return List.copyOf(users.values());
+    }
+
+    @Override
+    public synchronized boolean existsByUsername(String username) {
         if (username == null) return false;
         String wanted = username.trim();
-        return all().stream().anyMatch(u -> u.getUsername().equalsIgnoreCase(wanted));
+        return users.values().stream()
+                .anyMatch(u -> u.getUsername().equalsIgnoreCase(wanted));
     }
 }
