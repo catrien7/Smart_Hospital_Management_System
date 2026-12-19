@@ -1,3 +1,4 @@
+
 package com.mycompany.smarthospitalmanagmentsystem;
 
 import com.mycompany.smarthospitalmanagmentsystem.facade.ClinicalPharmacyFacade;
@@ -10,203 +11,113 @@ import com.mycompany.smarthospitalmanagmentsystem.staff.User;
 import com.mycompany.smarthospitalmanagmentsystem.util.Role;
 
 import javax.swing.SwingUtilities;
-import java.util.List;
 
 public class SmartHospitalManagmentSystem {
 
     public static void main(String[] args) {
 
+        System.out.println("Starting Smart Hospital Management System...");
+
         SwingUtilities.invokeLater(() -> {
 
-            // ==========================================
-            // 1. CREATE REPOSITORIES
-            // ==========================================
+            try {
 
-            patientsRepositry patientRepository =
-                    new patientsRepositry();
+                // 1. Initialize repositories
 
-            ConsultationRepository consultationRepository =
-                    new ConsultationRepository();
+                patientsRepositry patientRepository =
+                        new patientsRepositry();
 
-            MedicalRecordRepository medicalRecordRepository =
-                    new MedicalRecordRepository();
+                ConsultationRepository consultationRepository =
+                        new ConsultationRepository();
 
-            TestRequestRepository testRequestRepository =
-                    new TestRequestRepository();
+                MedicalRecordRepository medicalRecordRepository =
+                        new MedicalRecordRepository();
 
-            PrescriptionRepository prescriptionRepository =
-                    new PrescriptionRepository();
+                TestRequestRepository testRequestRepository =
+                        new TestRequestRepository();
 
-            MedicationRepository medicationRepository =
-                    new MedicationRepository();
+                PrescriptionRepository prescriptionRepository =
+                        new PrescriptionRepository();
 
-
-            // ==========================================
-            // 2. CREATE SERVICES
-            // ==========================================
-
-            ConsultationService consultationService =
-                    new ConsultationService(
-                            consultationRepository,
-                            medicalRecordRepository,
-                            testRequestRepository,
-                            prescriptionRepository,
-                            patientRepository
-                    );
-
-            InventoryService inventoryService =
-                    new InventoryService(medicationRepository);
-
-            PharmacyService pharmacyService =
-                    new PharmacyService(
-                            prescriptionRepository,
-                            inventoryService
-                    );
+                MedicationRepository medicationRepository =
+                        new MedicationRepository();
 
 
-            // ==========================================
-            // 3. INITIALIZE DEMONSTRATION MEDICATIONS
-            // ==========================================
+                // 2. Initialize services
 
-            seedDemoMedications(inventoryService);
+                ConsultationService consultationService =
+                        new ConsultationService(
+                                consultationRepository,
+                                medicalRecordRepository,
+                                testRequestRepository,
+                                prescriptionRepository,
+                                patientRepository
+                        );
 
+                InventoryService inventoryService =
+                        new InventoryService(medicationRepository);
 
-            // ==========================================
-            // 4. CREATE MEDICAL RECORD PROXY
-            // ==========================================
-
-            MedicalRecordProxy medicalRecordProxy =
-                    new MedicalRecordProxy(
-                            new RealMedicalRecordAccess(
-                                    consultationService
-                            )
-                    );
-
-
-            // ==========================================
-            // 5. CREATE FACADE
-            // ==========================================
-
-            ClinicalPharmacyFacade clinicalFacade =
-                    new ClinicalPharmacyFacade(
-                            consultationService,
-                            inventoryService,
-                            pharmacyService,
-                            medicalRecordProxy
-                    );
+                PharmacyService pharmacyService =
+                        new PharmacyService(
+                                prescriptionRepository,
+                                inventoryService
+                        );
 
 
-            // ==========================================
-            // 6. TEMPORARY TEST USER
-            // Keep this until login integration is ready.
-            // ==========================================
+                // 3. Initialize Medical Record Proxy
 
-            User testDoctor = new User(
-                    "DOC-001",
-                    "Dr. Test Doctor",
-                    "testdoctor",
-                    "temporary",
-                    "01000000000",
-                    "doctor@test.com",
-                    Role.DOCTOR
-            );
+                MedicalRecordProxy medicalRecordProxy =
+                        new MedicalRecordProxy(
+                                new RealMedicalRecordAccess(
+                                        consultationService
+                                )
+                        );
 
 
-            // ==========================================
-            // 7. LAUNCH APPLICATION
-            // ==========================================
+                // 4. Initialize Facade
 
-            MainFrame frame = new MainFrame(
-                    clinicalFacade,
-                    testDoctor
-            );
+                ClinicalPharmacyFacade clinicalFacade =
+                        new ClinicalPharmacyFacade(
+                                consultationService,
+                                inventoryService,
+                                pharmacyService,
+                                medicalRecordProxy
+                        );
 
-            frame.setVisible(true);
+
+                // 5. Temporary test user
+                // Replace with your actual login integration later.
+
+                User testDoctor = new User(
+                        "DOC-001",
+                        "Dr. Test Doctor",
+                        "testdoctor",
+                        "temporary",
+                        "01000000000",
+                        "doctor@test.com",
+                        Role.DOCTOR
+                );
+
+
+                // 6. Open the main application window
+
+                MainFrame frame = new MainFrame(
+                        clinicalFacade,
+                        testDoctor
+                );
+
+                frame.setLocationRelativeTo(null);
+                frame.setVisible(true);
+
+                System.out.println("Application window opened successfully.");
+
+            } catch (Exception e) {
+
+                System.err.println("Failed to start the application:");
+                e.printStackTrace();
+
+            }
 
         });
-    }
-
-
-    // ==========================================
-    // INITIALIZE MEDICATIONS ONLY ON FIRST RUN
-    // ==========================================
-
-    private static void seedDemoMedications(
-            InventoryService inventoryService) {
-
-        var result = inventoryService.getAllMedications();
-
-        if (!result.isOk()) {
-            System.err.println(
-                    "Could not load medication inventory."
-            );
-            return;
-        }
-
-        // Do not insert the demonstration data again
-        // if medications already exist.
-        if (!result.getValue().isEmpty()) {
-            return;
-        }
-
-        System.out.println(
-                "Initializing demonstration medication inventory..."
-        );
-
-        inventoryService.addMedication(
-                "MED-001",
-                "Paracetamol",
-                "500 mg",
-                "Tablet",
-                "As prescribed",
-                2.50,
-                100,
-                20,
-                true,
-                "Demonstration data"
-        );
-
-        inventoryService.addMedication(
-                "MED-002",
-                "Ibuprofen",
-                "400 mg",
-                "Tablet",
-                "As prescribed",
-                3.00,
-                80,
-                15,
-                true,
-                "Demonstration data"
-        );
-
-        inventoryService.addMedication(
-                "MED-003",
-                "Omeprazole",
-                "20 mg",
-                "Capsule",
-                "As prescribed",
-                4.00,
-                60,
-                10,
-                true,
-                "Demonstration data"
-        );
-
-        inventoryService.addMedication(
-                "MED-004",
-                "Amoxicillin",
-                "250 mg",
-                "Capsule",
-                "As prescribed",
-                5.00,
-                50,
-                10,
-                true,
-                "Demonstration data"
-        );
-
-        System.out.println(
-                "Demonstration medications initialized."
-        );
     }
 }
