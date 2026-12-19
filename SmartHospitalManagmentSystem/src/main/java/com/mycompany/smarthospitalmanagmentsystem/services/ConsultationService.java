@@ -69,7 +69,7 @@ public class ConsultationService {
         }
     }
 
-    // 2. Get consultation by ID
+    
     public Result<Consultation> getConsultationById(
             String consultationId) {
 
@@ -98,7 +98,7 @@ public class ConsultationService {
                 consultationRepository.findByPatientId(patientId.trim()));
     }
 
-    // 4. Get patient's medical record
+    
     public Result<MedicalRecord> getMedicalRecord(String patientId) {
 
         if (patientId == null || patientId.isBlank()) {
@@ -113,7 +113,7 @@ public class ConsultationService {
                                 ClinicalServiceError.MEDICAL_RECORD_NOT_FOUND));
     }
 
-    // 5. Update medical record
+    
     public Result<MedicalRecord> updateMedicalRecord(
             String patientId,
             List<String> allergies,
@@ -147,7 +147,7 @@ public class ConsultationService {
         }
     }
 
-    // 6. Create test request
+    
     public Result<TestRequest> createTestRequest(
             String requestId,
             String consultationId,
@@ -194,7 +194,7 @@ public class ConsultationService {
         }
     }
 
-    // 7. Get consultation test requests
+    
     public Result<List<TestRequest>> getConsultationTestRequests(
             String consultationId) {
 
@@ -210,7 +210,7 @@ public class ConsultationService {
                         consultationId.trim()));
     }
 
-    // 8. Create prescription
+   
     public Result<Prescription> createPrescription(
             String prescriptionId,
             String consultationId,
@@ -257,7 +257,7 @@ public class ConsultationService {
         }
     }
 
-    // 9. Complete consultation
+    
     public Result<Consultation> completeConsultation(
             String consultationId) {
 
@@ -282,4 +282,10 @@ public class ConsultationService {
 
         return Result.ok(completedConsultation);
     }
+
+  
+public Result<List<Consultation>> getAllConsultations() {
+
+    return Result.ok(consultationRepository.findAll());
+}
 }
