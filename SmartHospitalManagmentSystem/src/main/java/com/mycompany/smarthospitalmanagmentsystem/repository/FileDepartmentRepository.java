@@ -8,7 +8,6 @@ package com.mycompany.smarthospitalmanagmentsystem.repository;
  *
  * @author youssra67
  */
-
 import com.mycompany.smarthospitalmanagmentsystem.DataPreservation.FileHandler;
 import com.mycompany.smarthospitalmanagmentsystem.DataPreservation.Storage;
 import com.mycompany.smarthospitalmanagmentsystem.staff.Department;
@@ -21,6 +20,7 @@ import java.util.Map;
 import java.util.Optional;
 
 public class FileDepartmentRepository implements DepartmentRepository {
+
     private final Storage<HashMap<String, Department>> fileHandler;
     private final String fileName;
     private final Map<String, Department> departments = new LinkedHashMap<>();
@@ -33,7 +33,18 @@ public class FileDepartmentRepository implements DepartmentRepository {
         this.fileHandler = fileHandler;
         this.fileName = fileName;
         HashMap<String, Department> loaded = fileHandler.load(fileName);
-        if (loaded != null) departments.putAll(loaded);
+        if (loaded != null) {
+            departments.putAll(loaded);
+        }
+        if (departments.isEmpty()) {
+            save(new Department("DEPT-01", "General Medicine"));
+            save(new Department("DEPT-02", "Cardiology"));
+            save(new Department("DEPT-03", "Pediatrics"));
+            save(new Department("DEPT-04", "Orthopedics"));
+            save(new Department("DEPT-05", "Dermatology"));
+            save(new Department("DEPT-06", "Neurology"));
+            save(new Department("DEPT-07", "Dentistry"));
+        }
     }
 
     @Override
@@ -42,8 +53,11 @@ public class FileDepartmentRepository implements DepartmentRepository {
         try {
             fileHandler.save(new LinkedHashMap<>(departments), fileName);
         } catch (StorageException e) {
-            if (previous == null) departments.remove(department.getId());
-            else departments.put(department.getId(), previous);
+            if (previous == null) {
+                departments.remove(department.getId());
+            } else {
+                departments.put(department.getId(), previous);
+            }
             throw e;
         }
     }
@@ -60,7 +74,9 @@ public class FileDepartmentRepository implements DepartmentRepository {
 
     @Override
     public synchronized boolean existsByName(String name) {
-        if (name == null) return false;
+        if (name == null) {
+            return false;
+        }
         String wanted = name.trim();
         return departments.values().stream()
                 .anyMatch(d -> d.getName().equalsIgnoreCase(wanted));

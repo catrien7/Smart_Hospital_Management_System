@@ -1,13 +1,20 @@
 package com.mycompany.smarthospitalmanagmentsystem.gui.common;
 
 import com.mycompany.smarthospitalmanagmentsystem.domain.clinical.Consultation;
+import com.mycompany.smarthospitalmanagmentsystem.facade.BillingFacade;
 import com.mycompany.smarthospitalmanagmentsystem.facade.ClinicalPharmacyFacade;
+import com.mycompany.smarthospitalmanagmentsystem.facade.ReportsFacade;
+import com.mycompany.smarthospitalmanagmentsystem.gui.billing.BillingPanel;
 import com.mycompany.smarthospitalmanagmentsystem.gui.clinical.ConsultationPanel;
 import com.mycompany.smarthospitalmanagmentsystem.gui.clinical.ConsultationWorkspacePanel;
 import com.mycompany.smarthospitalmanagmentsystem.gui.pharmacy.PharmacyPanel;
+import com.mycompany.smarthospitalmanagmentsystem.gui.reports.ReportsPanel;
+import com.mycompany.smarthospitalmanagmentsystem.gui.staff.StaffPanel;
 import com.mycompany.smarthospitalmanagmentsystem.gui.theme.Theme;
 import com.mycompany.smarthospitalmanagmentsystem.gui.theme.UIConstants;
+import com.mycompany.smarthospitalmanagmentsystem.proxy.*;
 import com.mycompany.smarthospitalmanagmentsystem.staff.User;
+import com.mycompany.smarthospitalmanagmentsystem.repository.*;
 
 import javax.swing.*;
 import java.awt.*;
@@ -28,17 +35,39 @@ public class MainFrame extends JFrame {
     // Stores application pages
     private final Map<String, JPanel> pages = new LinkedHashMap<>();
 
-    // Backend and current user
+    // Backend, session, and current user
     private final ClinicalPharmacyFacade clinicalFacade;
+    private final BillingFacade billingFacade;
+    private final ReportsFacade reportsFacade;
+    private final Session session;
     private final User currentUser;
 
+    private StaffPanel staffPanel;
+    private BillingPanel billingPanel;
+    private ReportsPanel reportsPanel;
+    private FileDepartmentRepository departmentRepository;
+
+    private final NavigationProxy navigationProxy;
+
+    public void setDepartmentRepository(FileDepartmentRepository departmentRepository) {
+        this.departmentRepository = departmentRepository;
+    }
 
     // ==========================================
-    // CONSTRUCTOR
+    // CONSTRUCTORS
     // ==========================================
+    public MainFrame(
+            ClinicalPharmacyFacade clinicalFacade,
+            User currentUser) {
+        this(clinicalFacade, null, null, null, currentUser);
+
+    }
 
     public MainFrame(
             ClinicalPharmacyFacade clinicalFacade,
+            BillingFacade billingFacade,
+            ReportsFacade reportsFacade,
+            Session session,
             User currentUser) {
 
         this.clinicalFacade = Objects.requireNonNull(
@@ -46,11 +75,16 @@ public class MainFrame extends JFrame {
                 "Clinical Pharmacy Facade cannot be null."
         );
 
+        this.billingFacade = billingFacade;
+        this.reportsFacade = reportsFacade;
+        this.session = session;
+
         this.currentUser = Objects.requireNonNull(
                 currentUser,
                 "Current user cannot be null."
         );
 
+        this.navigationProxy = new NavigationProxy(session);
         setTitle("Smart Hospital Management System");
 
         setSize(
@@ -69,16 +103,14 @@ public class MainFrame extends JFrame {
 
         setLocationRelativeTo(null);
 
-
         // Initialize GUI components
         sidebar = new SidebarPanel(this::showPage);
 
-        topBar = new TopBarPanel();
+        topBar = new TopBarPanel(session);
 
         cardLayout = new CardLayout();
 
         contentPanel = new JPanel(cardLayout);
-
 
         // Build application
         initializeLayout();
@@ -88,11 +120,24 @@ public class MainFrame extends JFrame {
         showPage("Dashboard");
     }
 
+    public void setStaffPanel(StaffPanel staffPanel) {
+        this.staffPanel = staffPanel;
+        if (staffPanel != null) {
+            addPage("Staff", staffPanel);
+        } else {
+            addPlaceholderPage("Staff");
+        }
+    }
+
+    public void setStaffProxy(StaffProxy staffProxy) {
+        if (staffProxy != null && session != null) {
+            setStaffPanel(new StaffPanel(staffProxy, session, departmentRepository));
+        }
+    }
 
     // ==========================================
     // MAIN LAYOUT
     // ==========================================
-
     private void initializeLayout() {
 
         JPanel mainContainer = new JPanel(
@@ -132,11 +177,9 @@ public class MainFrame extends JFrame {
         setContentPane(mainContainer);
     }
 
-
     // ==========================================
     // CREATE APPLICATION PAGES
     // ==========================================
-
     private void createPages() {
 
         // Dashboard
@@ -144,7 +187,6 @@ public class MainFrame extends JFrame {
                 "Dashboard",
                 new MainDashboardPanel()
         );
-
 
         // Clinical consultations
         addPage(
@@ -154,7 +196,6 @@ public class MainFrame extends JFrame {
                         this::openConsultationWorkspace
                 )
         );
-
 
         // Temporary placeholders
         addPlaceholderPage("Patients");
@@ -167,16 +208,24 @@ public class MainFrame extends JFrame {
 
         addPlaceholderPage("Staff");
 
-        addPlaceholderPage("Billing");
+        if (billingFacade != null && session != null) {
+            billingPanel = new BillingPanel(billingFacade, session);
+            addPage("Billing", billingPanel);
+        } else {
+            addPlaceholderPage("Billing");
+        }
 
-        addPlaceholderPage("Reports");
+        if (reportsFacade != null) {
+            reportsPanel = new ReportsPanel(reportsFacade);
+            addPage("Reports", reportsPanel);
+        } else {
+            addPlaceholderPage("Reports");
+        }
     }
-
 
     // ==========================================
     // ADD PAGE
     // ==========================================
-
     private void addPage(
             String pageName,
             JPanel panel) {
@@ -200,18 +249,16 @@ public class MainFrame extends JFrame {
         contentPanel.repaint();
     }
 
-
     // ==========================================
     // OPEN CONSULTATION WORKSPACE
     // ==========================================
-
     private void openConsultationWorkspace(
             Consultation consultation) {
 
         String pageName = "Consultation Workspace";
 
-        ConsultationWorkspacePanel workspace =
-                new ConsultationWorkspacePanel(
+        ConsultationWorkspacePanel workspace
+                = new ConsultationWorkspacePanel(
                         clinicalFacade,
                         consultation,
                         currentUser,
@@ -226,11 +273,9 @@ public class MainFrame extends JFrame {
         showPage(pageName);
     }
 
-
     // ==========================================
     // PLACEHOLDER PAGES
     // ==========================================
-
     private void addPlaceholderPage(
             String pageName) {
 
@@ -271,13 +316,11 @@ public class MainFrame extends JFrame {
                 )
         );
 
-
         JLabel title = new JLabel(pageName);
 
         title.setFont(UIConstants.FONT_TITLE);
 
         title.setForeground(Theme.TEXT_PRIMARY);
-
 
         JLabel description = new JLabel(
                 "The " + pageName + " module is not integrated yet."
@@ -287,11 +330,9 @@ public class MainFrame extends JFrame {
 
         description.setForeground(Theme.TEXT_SECONDARY);
 
-
         title.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         description.setAlignmentX(Component.LEFT_ALIGNMENT);
-
 
         placeholder.add(title);
 
@@ -300,7 +341,6 @@ public class MainFrame extends JFrame {
         );
 
         placeholder.add(description);
-
 
         panel.add(
                 placeholder,
@@ -313,24 +353,37 @@ public class MainFrame extends JFrame {
         );
     }
 
-
     // ==========================================
     // NAVIGATION
     // ==========================================
-
     public void showPage(String pageName) {
 
         if (!pages.containsKey(pageName)) {
             return;
         }
 
-        cardLayout.show(
-                contentPanel,
-                pageName
-        );
+        if (navigationProxy != null && !navigationProxy.canOpenPage(pageName)) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Access denied for role: " + session.getCurrentUser().getRole(),
+                    "Access Denied",
+                    JOptionPane.ERROR_MESSAGE
+            );
+            return;
+        }
 
+        if ("Staff".equals(pageName) && staffPanel != null) {
+            staffPanel.refreshUsers();
+        } else if ("Billing".equals(pageName) && billingPanel != null) {
+            billingPanel.refreshData();
+        } else if ("Reports".equals(pageName) && reportsPanel != null) {
+            reportsPanel.loadDashboard();
+        }
+
+        cardLayout.show(contentPanel, pageName);
         topBar.setPageTitle(pageName);
-
+        topBar.refreshUser(session);
         sidebar.setActivePage(pageName);
     }
+
 }

@@ -12,6 +12,7 @@ import com.mycompany.smarthospitalmanagmentsystem.DataPreservation.Storage;
 import com.mycompany.smarthospitalmanagmentsystem.staff.User;
 import com.mycompany.smarthospitalmanagmentsystem.DataPreservation.FileHandler;
 import com.mycompany.smarthospitalmanagmentsystem.util.errors.*;
+import com.mycompany.smarthospitalmanagmentsystem.util.Role;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -19,6 +20,7 @@ import java.util.Map;
 import java.util.Optional;
 
 public class FileUserRepository implements UserRepository {
+
     private final Storage<HashMap<String, User>> fileHandler;
     private final String fileName;
     private final Map<String, User> users = new LinkedHashMap<>();
@@ -31,18 +33,39 @@ public class FileUserRepository implements UserRepository {
         this.fileHandler = fileHandler;
         this.fileName = fileName;
         HashMap<String, User> loaded = fileHandler.load(fileName);   // null on first run
-        if (loaded != null) users.putAll(loaded);
+        if (loaded != null) {
+            users.putAll(loaded);
+        }
+        if (users.isEmpty()) { // or !existsByUsername("admin")
+            User defaultAdmin = new User(
+                    "USR-001",
+                    "System Admin",
+                    "admin",
+                    "admin123", // or precomputed password hash if your login hashes input
+                    "01000000000",
+                    "admin@hospital.com",
+                    Role.ADMINISTRATOR
+            );
+            defaultAdmin.activate();
+            save(defaultAdmin);
+        }
     }
 
-    /** Adds a new user, or replaces an existing one with the same ID (this is also the "update"). */
+    /**
+     * Adds a new user, or replaces an existing one with the same ID (this is
+     * also the "update").
+     */
     @Override
     public synchronized void save(User user) {
         User previous = users.put(user.getId(), user);
         try {
             fileHandler.save(new LinkedHashMap<>(users), fileName);
         } catch (StorageException e) {
-            if (previous == null) users.remove(user.getId());     // undo, so memory matches disk
-            else users.put(user.getId(), previous);
+            if (previous == null) {
+                users.remove(user.getId());     // undo, so memory matches disk
+            } else {
+                users.put(user.getId(), previous);
+            }
             throw e;
         }
     }
@@ -59,7 +82,9 @@ public class FileUserRepository implements UserRepository {
 
     @Override
     public synchronized boolean existsByUsername(String username) {
-        if (username == null) return false;
+        if (username == null) {
+            return false;
+        }
         String wanted = username.trim();
         return users.values().stream()
                 .anyMatch(u -> u.getUsername().equalsIgnoreCase(wanted));

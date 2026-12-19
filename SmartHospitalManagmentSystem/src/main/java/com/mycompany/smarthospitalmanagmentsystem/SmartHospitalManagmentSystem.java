@@ -3,20 +3,29 @@ package com.mycompany.smarthospitalmanagmentsystem;
 import com.mycompany.smarthospitalmanagmentsystem.DataPreservation.FileHandler;
 import com.mycompany.smarthospitalmanagmentsystem.DataPreservation.Storage;
 import com.mycompany.smarthospitalmanagmentsystem.billing.billingDomain.Invoice;
+import com.mycompany.smarthospitalmanagmentsystem.facade.BillingFacade;
 import com.mycompany.smarthospitalmanagmentsystem.facade.ClinicalPharmacyFacade;
+import com.mycompany.smarthospitalmanagmentsystem.facade.DefaultBillingFacade;
 import com.mycompany.smarthospitalmanagmentsystem.facade.DefaultReportsFacade;
+import com.mycompany.smarthospitalmanagmentsystem.facade.DefaultStaffFacade;
 import com.mycompany.smarthospitalmanagmentsystem.facade.ReportsFacade;
+import com.mycompany.smarthospitalmanagmentsystem.facade.StaffFacade;
+import com.mycompany.smarthospitalmanagmentsystem.gui.common.LoginPanel;
 import com.mycompany.smarthospitalmanagmentsystem.gui.common.MainFrame;
-import com.mycompany.smarthospitalmanagmentsystem.gui.reports.ReportsPanel;
+import com.mycompany.smarthospitalmanagmentsystem.gui.staff.StaffPanel;
 import com.mycompany.smarthospitalmanagmentsystem.proxy.MedicalRecordProxy;
 import com.mycompany.smarthospitalmanagmentsystem.proxy.RealMedicalRecordAccess;
+import com.mycompany.smarthospitalmanagmentsystem.proxy.Session;
+import com.mycompany.smarthospitalmanagmentsystem.proxy.StaffProxy;
 import com.mycompany.smarthospitalmanagmentsystem.report.reportGUI.AppointmentInfo;
 import com.mycompany.smarthospitalmanagmentsystem.report.reportGUI.DateRange;
 import com.mycompany.smarthospitalmanagmentsystem.repository.*;
 import com.mycompany.smarthospitalmanagmentsystem.services.*;
-import com.mycompany.smarthospitalmanagmentsystem.staff.User;
-import com.mycompany.smarthospitalmanagmentsystem.util.Role;
+import com.mycompany.smarthospitalmanagmentsystem.staff.*;
+import com.mycompany.smarthospitalmanagmentsystem.util.IdGenerator;
+import com.mycompany.smarthospitalmanagmentsystem.util.*;
 
+import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
 import java.time.Clock;
 import java.util.HashMap;
@@ -35,71 +44,94 @@ public class SmartHospitalManagmentSystem {
             try {
 
                 // 1. Initialize repositories
+                patientsRepositry patientRepository
+                        = new patientsRepositry();
 
-                patientsRepositry patientRepository =
-                        new patientsRepositry();
+                ConsultationRepository consultationRepository
+                        = new ConsultationRepository();
 
-                ConsultationRepository consultationRepository =
-                        new ConsultationRepository();
+                MedicalRecordRepository medicalRecordRepository
+                        = new MedicalRecordRepository();
 
-                MedicalRecordRepository medicalRecordRepository =
-                        new MedicalRecordRepository();
+                TestRequestRepository testRequestRepository
+                        = new TestRequestRepository();
 
-                TestRequestRepository testRequestRepository =
-                        new TestRequestRepository();
+                PrescriptionRepository prescriptionRepository
+                        = new PrescriptionRepository();
 
-                PrescriptionRepository prescriptionRepository =
-                        new PrescriptionRepository();
+                MedicationRepository medicationRepository
+                        = new MedicationRepository();
 
-                MedicationRepository medicationRepository =
-                        new MedicationRepository();
+                Storage<HashMap<String, Department>> departmentStorage
+                        = new FileHandler<>() {
+                };
+                DepartmentRepository departmentRepository
+                        = new FileDepartmentRepository(departmentStorage, "departments.dat");
 
-                Storage<HashMap<String, Invoice>> invoiceStorage =
-                        new FileHandler<>() {};
+                Storage<HashMap<String, Invoice>> invoiceStorage
+                        = new FileHandler<>() {
+                };
 
-                InvoiceRepository invoiceRepository =
-                        new FileInvoiceRepository(invoiceStorage, "invoices.dat");
+                InvoiceRepository invoiceRepository
+                        = new FileInvoiceRepository(invoiceStorage, "invoices.dat");
 
-                Storage<HashMap<String, User>> userStorage =
-                        new FileHandler<>() {};
+                Storage<HashMap<String, User>> userStorage
+                        = new FileHandler<>() {
+                };
 
-                UserRepository userRepository =
-                        new FileUserRepository(userStorage, "users.dat") {
-                            @Override
-                            public List<User> findAll() {
-                                return List.of();
-                            }
-                        };
+                UserRepository userRepository
+                        = new FileUserRepository(userStorage, "users.dat") {
+                };
 
+                // 2. Initialize services & utilities
+                Storage<HashMap<String, Integer>> idStorage = new FileHandler<>() {
+                };
+                IdGenerator idGenerator = new IdGenerator(idStorage, "ids.dat");
+                PasswordHasher passwordHasher = new PlainTextPasswordHasher();
+                Clock billingClock = Clock.systemDefaultZone();
 
-                // 2. Initialize services
-
-                ConsultationService consultationService =
-                        new ConsultationService(
+                ConsultationService consultationService
+                        = new ConsultationService(
                                 consultationRepository,
                                 medicalRecordRepository,
                                 testRequestRepository,
                                 prescriptionRepository
                         );
 
-                InventoryService inventoryService =
-                        new InventoryService(medicationRepository);
+                InventoryService inventoryService
+                        = new InventoryService(medicationRepository);
 
-                PharmacyService pharmacyService =
-                        new PharmacyService(
+                PharmacyService pharmacyService
+                        = new PharmacyService(
                                 prescriptionRepository,
                                 inventoryService
                         );
 
-                Function<DateRange, List<AppointmentInfo>> appointmentsSupplier =
-                        range -> List.of();
+                BillingService billingService
+                        = new BillingService(
+                                invoiceRepository,
+                                patientRepository,
+                                idGenerator,
+                                billingClock
+                        );
+
+                StaffService staffService
+                        = new StaffService(
+                                userRepository,
+                                departmentRepository,
+                                passwordHasher,
+                                idGenerator
+                        );
+
+                Function<DateRange, List<AppointmentInfo>> appointmentsSupplier
+                        = range -> List.of();
 
                 IntSupplier waitingCountSupplier = () -> 0;
 
                 Clock clock = Clock.systemDefaultZone();
 
-                ReportService reportService =
-                        new ReportService(
+                ReportService reportService
+                        = new ReportService(
                                 invoiceRepository,
                                 userRepository,
                                 medicationRepository,
@@ -109,60 +141,68 @@ public class SmartHospitalManagmentSystem {
                                 clock
                         );
 
+                // 3. Initialize Session & Proxies
+                Session session = new Session();
 
-                // 3. Initialize Medical Record Proxy
-
-                MedicalRecordProxy medicalRecordProxy =
-                        new MedicalRecordProxy(
+                MedicalRecordProxy medicalRecordProxy
+                        = new MedicalRecordProxy(
                                 new RealMedicalRecordAccess(
                                         consultationService
                                 )
                         );
 
-
-                // 4. Initialize Facades
-
-                ClinicalPharmacyFacade clinicalFacade =
-                        new ClinicalPharmacyFacade(
+                // 4. Initialize Facades & StaffProxy
+                ClinicalPharmacyFacade clinicalFacade
+                        = new ClinicalPharmacyFacade(
                                 consultationService,
                                 inventoryService,
                                 pharmacyService,
                                 medicalRecordProxy
                         );
 
-                ReportsFacade reportsFacade =
-                        new DefaultReportsFacade(reportService);
+                BillingFacade billingFacade
+                        = new DefaultBillingFacade(billingService);
 
+                ReportsFacade reportsFacade
+                        = new DefaultReportsFacade(reportService);
 
-                // 5. Temporary test user
-                // Replace with your actual login integration later.
+                StaffFacade staffFacade
+                        = new DefaultStaffFacade(staffService);
 
-                User testDoctor = new User(
-                        "DOC-001",
-                        "Dr. Test Doctor",
-                        "testdoctor",
-                        "temporary",
-                        "01000000000",
-                        "doctor@test.com",
-                        Role.DOCTOR
-                );
+                StaffProxy staffProxy
+                        = new StaffProxy(staffFacade, session);
 
+                // 5. Show Login JFrame first, then launch MainFrame on success
+                AuthService authService = new AuthService(userRepository, session);
 
-                // 6. Open MainFrame and hook ReportsPanel into your existing Reports button
+                JFrame loginFrame = new JFrame("Smart Hospital Management System - Login");
+                loginFrame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+                loginFrame.setSize(480, 360);
+                loginFrame.setLocationRelativeTo(null);
 
-                MainFrame frame = new MainFrame(
-                        clinicalFacade,
-                        testDoctor
-                );
+                LoginPanel loginPanel = new LoginPanel(authService, loggedInUser -> {
+                    loginFrame.dispose();
 
-                ReportsPanel reportsPanel = new ReportsPanel(reportsFacade);
-                // Inside MainFrame, register `reportsPanel` in your content card/tab panel
-                // and attach `reportsPanel.loadDashboard()` + view switch to your existing Reports button.
+                    StaffPanel staffPanel = new StaffPanel(staffProxy, session, departmentRepository);
 
-                frame.setLocationRelativeTo(null);
-                frame.setVisible(true);
+                    // 6. Open the main application window with the active session user
+                    MainFrame frame = new MainFrame(
+                            clinicalFacade,
+                            billingFacade,
+                            reportsFacade,
+                            session,
+                            session.getCurrentUser()
+                    );
 
-                System.out.println("Application window opened successfully.");
+                    frame.setStaffPanel(staffPanel);
+                    frame.setLocationRelativeTo(null);
+                    frame.setVisible(true);
+
+                    System.out.println("Application window opened successfully.");
+                });
+
+                loginFrame.setContentPane(loginPanel);
+                loginFrame.setVisible(true);
 
             } catch (Exception e) {
 
