@@ -4,14 +4,14 @@
  */
 package com.mycompany.smarthospitalmanagmentsystem.util;
 import java.time.LocalTime;
-
+import java.io.Serializable;
 /**
  *
  * @author youssra67
  */
 
 
-public record WorkingHours(LocalTime start, LocalTime end) {
+public record WorkingHours(LocalTime start, LocalTime end) implements Serializable {
     public WorkingHours {
         if (!start.isBefore(end))
             throw new IllegalArgumentException("start of WorkingHours must be before end");

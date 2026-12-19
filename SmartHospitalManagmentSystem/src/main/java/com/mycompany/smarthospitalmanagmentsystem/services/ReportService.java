@@ -24,7 +24,6 @@ import com.mycompany.smarthospitalmanagmentsystem.billing.invoiceState.*;
 import java.util.function.*;
 import java.util.List;
 
-
 /**
  *
  * @author youssra67
