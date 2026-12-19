@@ -1,17 +1,17 @@
-package com.mycompany.smarthospitalmanagmentsystem;
+// package com.mycompany.smarthospitalmanagmentsystem;
 
-import com.mycompany.smarthospitalmanagmentsystem.gui.common.MainFrame;
+// import com.mycompany.smarthospitalmanagmentsystem.gui.common.MainFrame;
 
-import javax.swing.SwingUtilities;
+// import javax.swing.SwingUtilities;
 
-public class SmartHospitalManagmentSystem {
+// public class SmartHospitalManagmentSystem {
 
-    public static void main(String[] args) {
+//     public static void main(String[] args) {
 
-        SwingUtilities.invokeLater(() -> {
+//         SwingUtilities.invokeLater(() -> {
 
-            new MainFrame();
+//             new MainFrame();
 
-        });
-    }
-}
+//         });
+//     }
+// }

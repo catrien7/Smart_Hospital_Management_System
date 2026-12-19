@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-public class FileUserRepository implements UserRepository {
+public class FileUserRepository implements Repository {
     private final Storage<HashMap<String, User>> storage;
     private final String fileName;
     private final Map<String, User> users = new LinkedHashMap<>();
@@ -59,4 +59,6 @@ public class FileUserRepository implements UserRepository {
         return users.values().stream()
                 .anyMatch(u -> u.getUsername().equalsIgnoreCase(wanted));
     }
+
+    
 }

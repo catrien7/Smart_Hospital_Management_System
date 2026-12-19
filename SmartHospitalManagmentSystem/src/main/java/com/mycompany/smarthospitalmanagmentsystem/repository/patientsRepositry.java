@@ -1,11 +1,14 @@
 package com.mycompany.smarthospitalmanagmentsystem.repository;
 
 import java.util.HashMap;
+import java.awt.List;
 import java.util.Collections;
 import com.mycompany.smarthospitalmanagmentsystem.DataPreservation.FileHandler;
 import com.mycompany.smarthospitalmanagmentsystem.DataPreservation.Storage;
-import com.mycompany.smarthospitalmanagmentsystem.domain.people.Patient.Patient;
+import com.mycompany.smarthospitalmanagmentsystem.domain.Patient.Patient;
 import com.mycompany.smarthospitalmanagmentsystem.validation.GenerateID;
+import java.util.ArrayList;
+
 
 public class patientsRepositry {
 
@@ -34,7 +37,10 @@ public class patientsRepositry {
     public Boolean doesExist(Patient p) {
         return patients.containsValue(p);
     }
-
+    public java.util.List<Patient> getAllPatients() {
+    return new ArrayList<>(patients.values());
+}
+    
     public void loadPatients() {
         HashMap<Integer, Patient> loaded = Patientstorage.load("patients.ser");
         if (loaded == null) {

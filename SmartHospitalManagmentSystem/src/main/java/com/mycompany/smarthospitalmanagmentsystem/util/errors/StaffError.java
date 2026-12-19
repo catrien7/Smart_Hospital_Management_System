@@ -23,8 +23,9 @@ public enum StaffError implements ErrorCode {
     SPECIALTY_REQUIRED("Specialty is required."),
     INVALID_FEE("Consultation fee must be greater than zero."),
     INVALID_SLOT("Appointment duration must be between 5 and 120 minutes."),
-    INVALID_HOURS("Start time must be before end time.");
-
+    INVALID_HOURS("Start time must be before end time."),
+    ACCOUNT_DISABLED("account is disabled"),
+    INVALID_PASSWORD("enter correct password");
     private final String message;
     StaffError(String message) { this.message = message; }
     @Override public String message() { return message; }
