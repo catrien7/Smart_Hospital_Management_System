@@ -69,18 +69,25 @@ public class MainFrame extends JFrame {
         setVisible(true);
     }
 
-    private void createPages() {
+  private void createPages() {
 
-        addPage("Dashboard");
-        addPage("Patients");
-        addPage("Appointments");
-        addPage("Queue");
-        addPage("Clinical");
-        addPage("Pharmacy");
-        addPage("Staff");
-        addPage("Billing");
-        addPage("Reports");
-    }
+    
+    MainDashboardPanel dashboard = new MainDashboardPanel();
+
+    contentPanel.add(dashboard, "Dashboard");
+
+    pages.put("Dashboard", dashboard);
+
+   
+    addPage("Patients");
+    addPage("Appointments");
+    addPage("Queue");
+    addPage("Clinical");
+    addPage("Pharmacy");
+    addPage("Staff");
+    addPage("Billing");
+    addPage("Reports");
+}
     private void addPage(String pageName) {
 
         JPanel panel = new JPanel(new BorderLayout());
