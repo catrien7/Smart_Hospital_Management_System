@@ -6,6 +6,7 @@ package com.mycompany.smarthospitalmanagmentsystem.services;
 
 import com.mycompany.smarthospitalmanagmentsystem.util.errors.ErrorCode;
 import com.mycompany.smarthospitalmanagmentsystem.util.errors.StaffError;
+import com.mycompany.smarthospitalmanagmentsystem.validation.passwordHasher;
 import com.mycompany.smarthospitalmanagmentsystem.util.IdGenerator;
 import com.mycompany.smarthospitalmanagmentsystem.util.WorkingHours;
 import com.mycompany.smarthospitalmanagmentsystem.util.PasswordHasher;
@@ -31,11 +32,12 @@ import java.time.LocalTime;
 
         private final UserRepository users;
         private final DepartmentRepository departments;
-        private final PasswordHasher hasher;
+        //private final PasswordHasher hasher;
+        private final passwordHasher hasher;
         private final IdGenerator ids;
 
         public StaffService(UserRepository users, DepartmentRepository departments,
-                PasswordHasher hasher, IdGenerator ids) {
+                passwordHasher hasher, IdGenerator ids) {
             this.users = users;
             this.departments = departments;
             this.hasher = hasher;
@@ -72,14 +74,14 @@ import java.time.LocalTime;
                     return Result.fail(bad);
                 }
                 created = new Doctor(ids.next("U"), fullName.trim(), username.trim(),
-                        hasher.hash(password), phone, email, details.departmentId(),
+                        hasher.hashPassword(password), phone, email, details.departmentId(),
                         details.specialty().trim(), details.fee(), details.slotMinutes());
             } else {
                 if (details != null) {
                     return Result.fail(StaffError.DETAILS_NOT_ALLOWED);
                 }
                 created = new User(ids.next("U"), fullName.trim(), username.trim(),
-                        hasher.hash(password), phone, email, role);
+                        hasher.hashPassword(password), phone, email, role);
             }
             users.save(created);
             return Result.ok(created);

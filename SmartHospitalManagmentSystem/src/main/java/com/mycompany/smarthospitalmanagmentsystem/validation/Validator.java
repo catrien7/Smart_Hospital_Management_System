@@ -40,4 +40,17 @@ public class Validator {
 
     return List.copyOf(validatedValues);
 }
+
+static public Boolean validateName(String name) {
+        if (name == null) {
+            return false;
+        }
+        for (char c : name.toCharArray()) {
+            if (!Character.isLetter(c)&& c != ' ' ) {
+                return false;
+            }
+        }
+        return !name.trim().isEmpty();
+    }
+
 }

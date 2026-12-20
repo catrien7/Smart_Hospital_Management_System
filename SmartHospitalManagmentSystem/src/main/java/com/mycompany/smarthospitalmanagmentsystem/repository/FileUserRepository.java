@@ -64,4 +64,20 @@ public class FileUserRepository implements UserRepository {
         return users.values().stream()
                 .anyMatch(u -> u.getUsername().equalsIgnoreCase(wanted));
     }
+
+   @Override
+public synchronized User FindByUserName(String userName) {
+
+    if (userName == null || userName.isBlank()) {
+        return null;
+    }
+
+    String wanted = userName.trim();
+
+    return users.values().stream()
+            .filter(u -> u.getUsername() != null)
+            .filter(u -> u.getUsername().equalsIgnoreCase(wanted))
+            .findFirst()
+            .orElse(null);
+}
 }

@@ -4,7 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 import com.mycompany.smarthospitalmanagmentsystem.DataPreservation.FileHandler;
 import com.mycompany.smarthospitalmanagmentsystem.DataPreservation.Storage;
-import com.mycompany.smarthospitalmanagmentsystem.domain.people.Patient.Patient;
+import com.mycompany.smarthospitalmanagmentsystem.domain.Patient.Patient;
 
 /** Existing project spelling retained to avoid breaking current imports. */
 public class patientsRepositry {
@@ -15,10 +15,10 @@ public class patientsRepositry {
     public patientsRepositry() { loadPatients(); }
 
     public synchronized boolean addPatient(Patient patient) {
-        if (patient == null || patients.containsKey(patient.getPatientId())) return false;
-        patients.put(patient.getPatientId(), patient);
+        if (patient == null || patients.containsKey(patient.getPatientStringid())) return false;
+        patients.put(patient.getPatientStringid(), patient);
         try { savePatients(); return true; }
-        catch (RuntimeException ex) { patients.remove(patient.getPatientId()); throw ex; }
+        catch (RuntimeException ex) { patients.remove(patient.getPatientStringid()); throw ex; }
     }
 
     public synchronized void deletePatient(String id) {
@@ -40,4 +40,11 @@ public class patientsRepositry {
     }
 
     public synchronized int count() { return patients.size(); }
+
+
+  public synchronized HashMap<String, Patient> getAllPatients() {
+    return new HashMap<>(patients);
+}
+
+
 }

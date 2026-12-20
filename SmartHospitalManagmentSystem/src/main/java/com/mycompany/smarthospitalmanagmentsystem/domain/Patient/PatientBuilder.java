@@ -1,4 +1,4 @@
-package com.mycompany.smarthospitalmanagmentsystem.domain.people.Patient;
+package com.mycompany.smarthospitalmanagmentsystem.domain.Patient;
 
 
 public class PatientBuilder {

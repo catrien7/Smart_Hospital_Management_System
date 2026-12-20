@@ -2,8 +2,10 @@ package com.mycompany.smarthospitalmanagmentsystem.gui.common;
 
 import com.mycompany.smarthospitalmanagmentsystem.domain.clinical.Consultation;
 import com.mycompany.smarthospitalmanagmentsystem.facade.ClinicalPharmacyFacade;
+import com.mycompany.smarthospitalmanagmentsystem.facade.PatientFacade;
 import com.mycompany.smarthospitalmanagmentsystem.gui.clinical.ConsultationPanel;
 import com.mycompany.smarthospitalmanagmentsystem.gui.clinical.ConsultationWorkspacePanel;
+import com.mycompany.smarthospitalmanagmentsystem.gui.patients.viewPatientsPanel;
 import com.mycompany.smarthospitalmanagmentsystem.gui.pharmacy.PharmacyPanel;
 import com.mycompany.smarthospitalmanagmentsystem.gui.theme.Theme;
 import com.mycompany.smarthospitalmanagmentsystem.gui.theme.UIConstants;
@@ -31,21 +33,24 @@ public class MainFrame extends JFrame {
     // Backend and current user
     private final ClinicalPharmacyFacade clinicalFacade;
     private final User currentUser;
-
+    private final PatientFacade patientFacade;
 
     // ==========================================
     // CONSTRUCTOR
     // ==========================================
 
     public MainFrame(
-            ClinicalPharmacyFacade clinicalFacade,
-            User currentUser) {
-
-        this.clinicalFacade = Objects.requireNonNull(
+        ClinicalPharmacyFacade clinicalFacade,
+        PatientFacade patientFacade,
+        User currentUser) {
+        
+                this.clinicalFacade = Objects.requireNonNull(
                 clinicalFacade,
                 "Clinical Pharmacy Facade cannot be null."
         );
 
+        this.patientFacade = Objects.requireNonNull(patientFacade,"patient facade cannot be null.");
+        
         this.currentUser = Objects.requireNonNull(
                 currentUser,
                 "Current user cannot be null."
@@ -157,7 +162,10 @@ public class MainFrame extends JFrame {
 
 
         // Temporary placeholders
-        addPlaceholderPage("Patients");
+        addPage(
+         "Patients",
+          new viewPatientsPanel(patientFacade)
+          );
 
         addPlaceholderPage("Appointments");
 
