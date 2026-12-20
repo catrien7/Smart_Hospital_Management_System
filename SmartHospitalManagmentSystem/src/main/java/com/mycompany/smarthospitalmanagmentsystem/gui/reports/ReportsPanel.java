@@ -1,8 +1,9 @@
-
- 
 package com.mycompany.smarthospitalmanagmentsystem.gui.reports;
 
 import com.mycompany.smarthospitalmanagmentsystem.facade.ReportsFacade;
+import com.mycompany.smarthospitalmanagmentsystem.proxy.Session;
+import com.mycompany.smarthospitalmanagmentsystem.proxy.permission.Permissions;
+import com.mycompany.smarthospitalmanagmentsystem.staff.User;
 import com.mycompany.smarthospitalmanagmentsystem.util.Result;
 import com.mycompany.smarthospitalmanagmentsystem.report.reportGUI.*;
 
@@ -31,7 +32,7 @@ public class ReportsPanel extends JPanel {
     private final JLabel lblOutstandingBalance = new JLabel("—");
 
     // Report filter controls
-    private final JComboBox<ReportType> cmbReportType = new JComboBox<>(ReportType.values());
+    private final JComboBox<ReportType> cmbReportType = new JComboBox<>();
     private final JTextField txtStartDate = new JTextField(10);
     private final JTextField txtEndDate = new JTextField(10);
     private final JTextField txtSearchFilter = new JTextField(14);
@@ -50,8 +51,10 @@ public class ReportsPanel extends JPanel {
     private final JTextArea txtSummary = new JTextArea(3, 40);
     private final JLabel lblStatus = new JLabel("Ready");
 
-    public ReportsPanel(ReportsFacade reportsFacade) {
+    public ReportsPanel(ReportsFacade reportsFacade, Session session) {
         this.reportsFacade = Objects.requireNonNull(reportsFacade, "reportsFacade must not be null");
+        Objects.requireNonNull(session, "session must not be null");
+        fillReportTypes(session);
         initLayout();
         initListeners();
         loadInitialData();
@@ -193,9 +196,28 @@ public class ReportsPanel extends JPanel {
         txtSearchFilter.addActionListener(e -> executeReport());
     }
 
+    /** Offers only the report types the logged-in role may run. */
+    private void fillReportTypes(Session session) {
+        User user = session.getCurrentUser();
+        for (ReportType type : ReportType.values()) {
+            if (user != null && Permissions.canRunReport(user.getRole(), type)) {
+                cmbReportType.addItem(type);
+            }
+        }
+        boolean any = cmbReportType.getItemCount() > 0;
+        btnRunReport.setEnabled(any);
+        txtStartDate.setEnabled(any);
+        txtEndDate.setEnabled(any);
+        txtSearchFilter.setEnabled(any);
+    }
+
     private void loadInitialData() {
         loadDashboard();
-        executeReport();
+        if (cmbReportType.getItemCount() > 0) {
+            executeReport();
+        } else {
+            lblStatus.setText("No reports are available for your role.");
+        }
     }
 
     public void loadDashboard() {

@@ -234,7 +234,7 @@ public class MainFrame extends JFrame {
         }
 
         if (reportsFacade != null) {
-            reportsPanel = new ReportsPanel(reportsFacade);
+            reportsPanel = new ReportsPanel(reportsFacade, session);
             addPage("Reports", reportsPanel);
         } else {
             addPlaceholderPage("Reports");
