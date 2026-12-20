@@ -137,11 +137,40 @@ public class ConsultationService {
                     ClinicalServiceError.PATIENT_ID_REQUIRED);
         }
 
-        return medicalRecordRepository.findByPatientId(patientId.trim())
-                .map(Result::ok)
-                .orElseGet(() ->
-                        Result.fail(
-                                ClinicalServiceError.MEDICAL_RECORD_NOT_FOUND));
+        String normalizedPatientId = patientId.trim();
+
+        // A patient may not have a medical record yet (for example, when
+        // the patient was registered before medical-record creation was added).
+        // Create the first record on demand so the doctor can open and edit it.
+        if (patientRepository != null
+                && !patientRepository.doesExist(normalizedPatientId)) {
+            return Result.fail(ClinicalServiceError.INVALID_DATA);
+        }
+
+        var existingRecord =
+                medicalRecordRepository.findByPatientId(normalizedPatientId);
+
+        if (existingRecord.isPresent()) {
+            return Result.ok(existingRecord.get());
+        }
+
+        try {
+            LocalDateTime now = LocalDateTime.now();
+            MedicalRecord newRecord = new MedicalRecord(
+                    "MR-" + normalizedPatientId,
+                    normalizedPatientId,
+                    List.of(),
+                    List.of(),
+                    "No medical notes recorded yet.",
+                    now
+            );
+
+            medicalRecordRepository.save(newRecord);
+            return Result.ok(newRecord);
+
+        } catch (IllegalArgumentException ex) {
+            return Result.fail(ClinicalServiceError.INVALID_DATA);
+        }
     }
 
     // 5. Update a patient's medical record

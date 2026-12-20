@@ -17,7 +17,6 @@ import com.mycompany.smarthospitalmanagmentsystem.gui.theme.UIConstants;
 
 import com.mycompany.smarthospitalmanagmentsystem.proxy.*;
 import com.mycompany.smarthospitalmanagmentsystem.staff.User;
-import com.mycompany.smarthospitalmanagmentsystem.util.Role;
 
 import javax.swing.*;
 import java.awt.*;
@@ -41,14 +40,12 @@ public class MainFrame extends JFrame {
 
     private final AppointmentsProxy appointmentsProxy;
     private final PatientQueueProxy queueProxy;
-
     private final BillingFacade billingFacade;
     private final ReportsFacade reportsFacade;
 
     private final Session session;
     private final User currentUser;
 
-    private final Role userRole;
 
     public MainFrame(
             ClinicalPharmacyFacade clinicalFacade,
@@ -60,31 +57,17 @@ public class MainFrame extends JFrame {
             Session session,
             User currentUser) {
 
-        this.clinicalFacade =
-                Objects.requireNonNull(clinicalFacade);
+        this.clinicalFacade = Objects.requireNonNull(clinicalFacade);
+        this.patientFacade = Objects.requireNonNull(patientFacade);
 
-        this.patientFacade =
-                Objects.requireNonNull(patientFacade);
+        this.appointmentsProxy = Objects.requireNonNull(appointmentsProxy);
+        this.queueProxy = Objects.requireNonNull(queueProxy);
 
-        this.appointmentsProxy =
-                Objects.requireNonNull(appointmentsProxy);
+        this.billingFacade = Objects.requireNonNull(billingFacade);
+        this.reportsFacade = Objects.requireNonNull(reportsFacade);
 
-        this.queueProxy =
-                Objects.requireNonNull(queueProxy);
-
-        this.billingFacade =
-                Objects.requireNonNull(billingFacade);
-
-        this.reportsFacade =
-                Objects.requireNonNull(reportsFacade);
-
-        this.session =
-                Objects.requireNonNull(session);
-
-        this.currentUser =
-                Objects.requireNonNull(currentUser);
-
-        this.userRole = currentUser.getRole();
+        this.session = Objects.requireNonNull(session);
+        this.currentUser = Objects.requireNonNull(currentUser);
 
         setTitle("Smart Hospital Management System");
 
@@ -101,31 +84,21 @@ public class MainFrame extends JFrame {
         );
 
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-
         setLocationRelativeTo(null);
 
-        sidebar = new SidebarPanel(
-                this::showPage,
-                userRole
-        );
+        sidebar = new SidebarPanel(this::showPage);
 
         topBar = new TopBarPanel();
 
-        topBar.setUserInformation(
-                currentUser.getFullName(),
-                userRole.toString()
-        );
-
         cardLayout = new CardLayout();
-
         contentPanel = new JPanel(cardLayout);
 
         initializeLayout();
-
         createPages();
 
         showPage("Dashboard");
     }
+
 
     private void initializeLayout() {
 
@@ -142,114 +115,66 @@ public class MainFrame extends JFrame {
         rightPanel.setBackground(Theme.BACKGROUND);
 
         rightPanel.add(topBar, BorderLayout.NORTH);
-
         rightPanel.add(contentPanel, BorderLayout.CENTER);
 
         mainContainer.add(sidebar, BorderLayout.WEST);
-
         mainContainer.add(rightPanel, BorderLayout.CENTER);
 
         setContentPane(mainContainer);
     }
 
+
     private void createPages() {
 
-        // Dashboard: available to all roles
         addPage(
                 "Dashboard",
                 new MainDashboardPanel(reportsFacade)
         );
 
-        // Patients
-        if (canAccess("Patients")) {
+        addPage(
+                "Patients",
+                new viewPatientsPanel(patientFacade)
+        );
 
-            boolean canAddPatients =
-                    userRole == Role.ADMINISTRATOR
-                    || userRole == Role.RECEPTIONIST;
+        addPage(
+                "Appointments",
+                new AppointmentsPanel(appointmentsProxy)
+        );
 
-            addPage(
-                    "Patients",
-                    new viewPatientsPanel(
-                            patientFacade,
-                            canAddPatients
-                    )
-            );
-        }
+        addPage(
+                "Queue",
+                new PatientQueuePanel(queueProxy, this::openConsultationWorkspace)
+        );
 
-        // Appointments
-        if (canAccess("Appointments")) {
+        addPage(
+                "Clinical",
+                new ConsultationPanel(
+                        clinicalFacade,
+                        this::openConsultationWorkspace
+                )
+        );
 
-            addPage(
-                    "Appointments",
-                    new AppointmentsPanel(appointmentsProxy)
-            );
-        }
+        addPage(
+                "Pharmacy",
+                new PharmacyPanel(clinicalFacade)
+        );
 
-        // Queue
-        if (canAccess("Queue")) {
+        addPage(
+                "Billing",
+                new BillingPanel(billingFacade, session)
+        );
 
-            addPage(
-                    "Queue",
-                    new PatientQueuePanel(queueProxy, this::openConsultationWorkspace)
-            );
-        }
+        addPage(
+                "Reports",
+                new ReportsPanel(reportsFacade)
+        );
 
-        // Clinical
-        if (canAccess("Clinical")) {
-
-            addPage(
-                    "Clinical",
-                    new ConsultationPanel(
-                            clinicalFacade,
-                            this::openConsultationWorkspace
-                    )
-            );
-        }
-
-        // Pharmacy
-        if (canAccess("Pharmacy")) {
-
-            addPage(
-                    "Pharmacy",
-                    new PharmacyPanel(clinicalFacade)
-            );
-        }
-
-        // Billing
-        if (canAccess("Billing")) {
-
-            addPage(
-                    "Billing",
-                    new BillingPanel(
-                            billingFacade,
-                            session
-                    )
-            );
-        }
-
-        // Reports
-        if (canAccess("Reports")) {
-
-            addPage(
-                    "Reports",
-                    new ReportsPanel(reportsFacade)
-            );
-        }
-
-        // Staff
-        if (canAccess("Staff")) {
-
-            addPlaceholderPage("Staff");
-        }
+        // Staff GUI is not currently implemented
+        addPlaceholderPage("Staff");
     }
 
-    private boolean canAccess(String pageName) {
-        return sidebar.canAccess(pageName);
-    }
 
-    private void addPage(
-            String name,
-            JPanel panel) {
+    private void addPage(String name, JPanel panel) {
 
         JPanel oldPage = pages.put(name, panel);
 
@@ -260,12 +185,9 @@ public class MainFrame extends JFrame {
         contentPanel.add(panel, name);
     }
 
+
     private void openConsultationWorkspace(
             Consultation consultation) {
-
-        if (!canAccess("Clinical")) {
-            return;
-        }
 
         ConsultationWorkspacePanel workspace =
                 new ConsultationWorkspacePanel(
@@ -275,13 +197,11 @@ public class MainFrame extends JFrame {
                         () -> showPage("Clinical")
                 );
 
-        addPage(
-                "Consultation Workspace",
-                workspace
-        );
+        addPage("Consultation Workspace", workspace);
 
         showPage("Consultation Workspace");
     }
+
 
     private void addPlaceholderPage(String name) {
 
@@ -301,29 +221,23 @@ public class MainFrame extends JFrame {
         addPage(name, panel);
     }
 
+
     public void showPage(String pageName) {
 
-        // Prevent unauthorized navigation
         if (!pages.containsKey(pageName)) {
-
-            if (!"Consultation Workspace".equals(pageName)) {
-                JOptionPane.showMessageDialog(
-                        this,
-                        "You do not have permission to access this page.",
-                        "Access Denied",
-                        JOptionPane.WARNING_MESSAGE
-                );
-            }
-
-            return;
-        }
-
-        if ("Consultation Workspace".equals(pageName)
-                && !canAccess("Clinical")) {
             return;
         }
 
         cardLayout.show(contentPanel, pageName);
+
+        // Consultation records may have been created from the Queue page
+        // after this panel was first initialized. Reload them on navigation.
+        if ("Clinical".equals(pageName)) {
+            JPanel clinicalPage = pages.get("Clinical");
+            if (clinicalPage instanceof ConsultationPanel consultationPanel) {
+                consultationPanel.refreshData();
+            }
+        }
 
         topBar.setPageTitle(pageName);
 
