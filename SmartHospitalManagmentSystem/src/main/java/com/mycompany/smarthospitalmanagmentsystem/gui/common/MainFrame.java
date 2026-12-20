@@ -3,10 +3,13 @@ package com.mycompany.smarthospitalmanagmentsystem.gui.common;
 import com.mycompany.smarthospitalmanagmentsystem.domain.clinical.Consultation;
 
 import com.mycompany.smarthospitalmanagmentsystem.facade.*;
+import com.mycompany.smarthospitalmanagmentsystem.proxy.*;
+import com.mycompany.smarthospitalmanagmentsystem.staff.User;
 
 import com.mycompany.smarthospitalmanagmentsystem.gui.appointments.AppointmentsPanel;
 import com.mycompany.smarthospitalmanagmentsystem.gui.billing.BillingPanel;
-import com.mycompany.smarthospitalmanagmentsystem.gui.clinical.*;
+import com.mycompany.smarthospitalmanagmentsystem.gui.clinical.ConsultationPanel;
+import com.mycompany.smarthospitalmanagmentsystem.gui.clinical.ConsultationWorkspacePanel;
 import com.mycompany.smarthospitalmanagmentsystem.gui.patients.viewPatientsPanel;
 import com.mycompany.smarthospitalmanagmentsystem.gui.pharmacy.PharmacyPanel;
 import com.mycompany.smarthospitalmanagmentsystem.gui.queue.PatientQueuePanel;
@@ -14,9 +17,6 @@ import com.mycompany.smarthospitalmanagmentsystem.gui.reports.ReportsPanel;
 
 import com.mycompany.smarthospitalmanagmentsystem.gui.theme.Theme;
 import com.mycompany.smarthospitalmanagmentsystem.gui.theme.UIConstants;
-
-import com.mycompany.smarthospitalmanagmentsystem.proxy.*;
-import com.mycompany.smarthospitalmanagmentsystem.staff.User;
 
 import javax.swing.*;
 import java.awt.*;
@@ -32,14 +32,14 @@ public class MainFrame extends JFrame {
     private final JPanel contentPanel;
     private final CardLayout cardLayout;
 
-    private final Map<String, JPanel> pages =
-            new LinkedHashMap<>();
+    private final Map<String, JPanel> pages = new LinkedHashMap<>();
 
     private final ClinicalPharmacyFacade clinicalFacade;
     private final PatientFacade patientFacade;
 
     private final AppointmentsProxy appointmentsProxy;
     private final PatientQueueProxy queueProxy;
+
     private final BillingFacade billingFacade;
     private final ReportsFacade reportsFacade;
 
@@ -55,7 +55,8 @@ public class MainFrame extends JFrame {
             BillingFacade billingFacade,
             ReportsFacade reportsFacade,
             Session session,
-            User currentUser) {
+            User currentUser
+    ) {
 
         this.clinicalFacade = Objects.requireNonNull(clinicalFacade);
         this.patientFacade = Objects.requireNonNull(patientFacade);
@@ -86,13 +87,13 @@ public class MainFrame extends JFrame {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
 
-        sidebar = new SidebarPanel(
-                this::showPage,
-                currentUser.getRole()
-        );
+        // Sidebar
+        sidebar = new SidebarPanel(this::showPage);
 
+        // Top bar
         topBar = new TopBarPanel();
 
+        // Content area
         cardLayout = new CardLayout();
         contentPanel = new JPanel(cardLayout);
 
@@ -105,15 +106,12 @@ public class MainFrame extends JFrame {
 
     private void initializeLayout() {
 
-        JPanel mainContainer =
-                new JPanel(new BorderLayout());
+        JPanel mainContainer = new JPanel(new BorderLayout());
 
         mainContainer.setBackground(Theme.BACKGROUND);
-
         contentPanel.setBackground(Theme.BACKGROUND);
 
-        JPanel rightPanel =
-                new JPanel(new BorderLayout());
+        JPanel rightPanel = new JPanel(new BorderLayout());
 
         rightPanel.setBackground(Theme.BACKGROUND);
 
@@ -129,26 +127,31 @@ public class MainFrame extends JFrame {
 
     private void createPages() {
 
+        // Dashboard
         addPage(
                 "Dashboard",
                 new MainDashboardPanel(reportsFacade)
         );
 
+        // Patients
         addPage(
                 "Patients",
                 new viewPatientsPanel(patientFacade)
         );
 
+        // Appointments
         addPage(
                 "Appointments",
                 new AppointmentsPanel(appointmentsProxy)
         );
 
+        // Queue
         addPage(
                 "Queue",
                 new PatientQueuePanel(queueProxy)
         );
 
+        // Clinical
         addPage(
                 "Clinical",
                 new ConsultationPanel(
@@ -157,22 +160,25 @@ public class MainFrame extends JFrame {
                 )
         );
 
+        // Pharmacy
         addPage(
                 "Pharmacy",
                 new PharmacyPanel(clinicalFacade)
         );
 
+        // Billing
         addPage(
                 "Billing",
                 new BillingPanel(billingFacade, session)
         );
 
+        // Reports
         addPage(
                 "Reports",
                 new ReportsPanel(reportsFacade)
         );
 
-        // Staff GUI is not currently implemented
+        // Staff
         addPlaceholderPage("Staff");
     }
 
@@ -190,7 +196,8 @@ public class MainFrame extends JFrame {
 
 
     private void openConsultationWorkspace(
-            Consultation consultation) {
+            Consultation consultation
+    ) {
 
         ConsultationWorkspacePanel workspace =
                 new ConsultationWorkspacePanel(

@@ -1,6 +1,10 @@
 package com.mycompany.smarthospitalmanagmentsystem.domain.people.patient;
 
-public class Patient {
+import java.io.Serializable;
+
+public class Patient implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private String patientId;
     private String name;
