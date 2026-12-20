@@ -190,7 +190,7 @@ public class MainFrame extends JFrame {
 
             addPage(
                     "Queue",
-                    new PatientQueuePanel(queueProxy)
+                    new PatientQueuePanel(queueProxy, this::openConsultationWorkspace)
             );
         }
 

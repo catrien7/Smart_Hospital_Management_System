@@ -2,26 +2,19 @@ package com.mycompany.smarthospitalmanagmentsystem;
 
 import com.mycompany.smarthospitalmanagmentsystem.facade.*;
 import com.mycompany.smarthospitalmanagmentsystem.gui.common.*;
-
 import com.mycompany.smarthospitalmanagmentsystem.proxy.*;
-
 import com.mycompany.smarthospitalmanagmentsystem.repository.*;
 import com.mycompany.smarthospitalmanagmentsystem.repository.appointment.*;
 import com.mycompany.smarthospitalmanagmentsystem.repository.queue.*;
-
-import com.mycompany.smarthospitalmanagmentsystem.services.*;
 import com.mycompany.smarthospitalmanagmentsystem.service.*;
-
+import com.mycompany.smarthospitalmanagmentsystem.services.*;
 import com.mycompany.smarthospitalmanagmentsystem.staff.*;
 import com.mycompany.smarthospitalmanagmentsystem.staff.strategy.queue.FifoStrategy;
-
 import com.mycompany.smarthospitalmanagmentsystem.util.*;
 import com.mycompany.smarthospitalmanagmentsystem.validation.passwordHasher;
 
 import javax.swing.*;
-
 import java.time.Clock;
-
 
 public class SmartHospitalManagmentSystem {
 
@@ -30,7 +23,6 @@ public class SmartHospitalManagmentSystem {
         SwingUtilities.invokeLater(() -> {
 
             try {
-
                 initializeApplication();
 
             } catch (Exception e) {
@@ -48,12 +40,11 @@ public class SmartHospitalManagmentSystem {
         });
     }
 
-
     private static void initializeApplication() {
 
-        // =========================================
+        // =====================================
         // 1. REPOSITORIES
-        // =========================================
+        // =====================================
 
         patientsRepositry patientRepository =
                 new patientsRepositry();
@@ -86,9 +77,9 @@ public class SmartHospitalManagmentSystem {
                 new FileInvoiceRepository("data/invoices/invoices.ser");
 
 
-        // =========================================
+        // =====================================
         // 2. ID GENERATOR
-        // =========================================
+        // =====================================
 
         IdGenerator ids = new IdGenerator(
                 new com.mycompany.smarthospitalmanagmentsystem.DataPreservation.FileHandler<>(),
@@ -96,9 +87,9 @@ public class SmartHospitalManagmentSystem {
         );
 
 
-        // =========================================
-        // 3. PATIENT SERVICE AND FACADE
-        // =========================================
+        // =====================================
+        // 3. PATIENT SERVICE
+        // =====================================
 
         patientService patientService =
                 new patientService(patientRepository);
@@ -107,9 +98,9 @@ public class SmartHospitalManagmentSystem {
                 new PatientFacade(patientService);
 
 
-        // =========================================
-        // 4. CLINICAL AND PHARMACY
-        // =========================================
+        // =====================================
+        // 4. CLINICAL AND PHARMACY SERVICES
+        // =====================================
 
         ConsultationService consultationService =
                 new ConsultationService(
@@ -145,9 +136,9 @@ public class SmartHospitalManagmentSystem {
                 );
 
 
-        // =========================================
-        // 5. APPOINTMENTS
-        // =========================================
+        // =====================================
+        // 5. APPOINTMENT SERVICE
+        // =====================================
 
         AvailabilityService availabilityService =
                 new AvailabilityService(appointmentRepository);
@@ -159,22 +150,23 @@ public class SmartHospitalManagmentSystem {
                 );
 
 
-        // =========================================
-        // 6. QUEUE
-        // =========================================
+        // =====================================
+        // 6. QUEUE SERVICE
+        // =====================================
 
         QueueService queueService =
                 new QueueService(
                         queueRepository,
                         new TokenGenerator(),
                         new FifoStrategy(),
-                        appointmentService
+                        appointmentService,
+                        consultationService
                 );
 
 
-        // =========================================
-        // 7. BILLING
-        // =========================================
+        // =====================================
+        // 7. BILLING SERVICE
+        // =====================================
 
         BillingService billingService =
                 new BillingService(
@@ -188,14 +180,11 @@ public class SmartHospitalManagmentSystem {
                 new DefaultBillingFacade(billingService);
 
 
-        // =========================================
+        // =====================================
         // 8. AUTHENTICATION
-        // =========================================
+        // =====================================
 
         passwordHasher hasher = new passwordHasher();
-
-        // Create a test doctor only if the username
-        // does not already exist.
 
         if (!userRepository.existsByUsername("testdoctor")) {
 
@@ -216,9 +205,9 @@ public class SmartHospitalManagmentSystem {
                 new authService(userRepository, hasher);
 
 
-        // =========================================
+        // =====================================
         // 9. REPORTING
-        // =========================================
+        // =====================================
 
         ReportService reportService =
                 new ReportService(
@@ -231,19 +220,17 @@ public class SmartHospitalManagmentSystem {
                         range -> appointmentRepository.findAll()
                                 .stream()
                                 .filter(a -> range.contains(a.getDateTime()))
-                                .map(a ->
-                                        new com.mycompany.smarthospitalmanagmentsystem.report.reportGUI.AppointmentInfo(
-                                                a.getId(),
-                                                a.getDateTime().toLocalDate(),
-                                                a.getDateTime().toLocalTime(),
-                                                a.getDoctorId(),
-                                                a.getPatientId(),
-                                                a.getStatus().toString()
-                                        )
-                                )
+                                .map(a -> new com.mycompany.smarthospitalmanagmentsystem.report.reportGUI.AppointmentInfo(
+                                        a.getId(),
+                                        a.getDateTime().toLocalDate(),
+                                        a.getDateTime().toLocalTime(),
+                                        a.getDoctorId(),
+                                        a.getPatientId(),
+                                        a.getStatus().toString()
+                                ))
                                 .toList(),
 
-                        // Waiting queue count
+                        // Waiting count
                         () -> 0,
 
                         Clock.systemDefaultZone()
@@ -253,9 +240,9 @@ public class SmartHospitalManagmentSystem {
                 new DefaultReportsFacade(reportService);
 
 
-        // =========================================
-        // 10. LOGIN WINDOW AND SESSION
-        // =========================================
+        // =====================================
+        // 10. LOGIN WINDOW
+        // =====================================
 
         Session session = new Session();
 
@@ -269,30 +256,17 @@ public class SmartHospitalManagmentSystem {
 
             User loggedInUser = auth.getCurrentUser();
 
-            if (loggedInUser == null) {
-                JOptionPane.showMessageDialog(
-                        loginWindow,
-                        "Unable to retrieve the logged-in user.",
-                        "Login Error",
-                        JOptionPane.ERROR_MESSAGE
-                );
-                return;
-            }
-
-            // Start authenticated session
             session.login(loggedInUser);
 
-            // Close login window
             loginWindow.dispose();
 
-
-            // =====================================
-            // 11. CREATE PROXIES
-            // =====================================
+            // Create proxies after login.
+            // They use the authenticated session.
 
             AppointmentsProxy appointmentsProxy =
                     new AppointmentsProxy(
                             appointmentService,
+                            queueService,
                             session
                     );
 
@@ -309,11 +283,6 @@ public class SmartHospitalManagmentSystem {
                             session
                     );
 
-
-            // =====================================
-            // 12. OPEN MAIN APPLICATION
-            // =====================================
-
             MainFrame frame = new MainFrame(
                     clinicalFacade,
                     patientFacade,
@@ -329,17 +298,10 @@ public class SmartHospitalManagmentSystem {
             frame.setVisible(true);
         });
 
-
         loginWindow.setContentPane(loginPanel);
-
-        loginWindow.setDefaultCloseOperation(
-                JFrame.EXIT_ON_CLOSE
-        );
-
+        loginWindow.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         loginWindow.pack();
-
         loginWindow.setLocationRelativeTo(null);
-
         loginWindow.setVisible(true);
     }
 }

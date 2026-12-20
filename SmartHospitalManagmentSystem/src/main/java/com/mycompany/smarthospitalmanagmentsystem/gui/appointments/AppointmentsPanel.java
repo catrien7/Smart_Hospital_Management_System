@@ -247,8 +247,14 @@ public class AppointmentsPanel extends BasePanel {
         String id = getSelectedAppointmentId();
         if (id == null) return;
         try {
-            proxy.checkIn(id);
-            MessageDialog.showSuccess(this, "Success", "Patient checked in.");
+            com.mycompany.smarthospitalmanagmentsystem.domain.queue.QueueEntry entry =
+                    proxy.checkIn(id);
+            MessageDialog.showSuccess(
+                    this,
+                    "Check-in Complete",
+                    "Patient checked in and added to the doctor's queue.\n"
+                    + "Queue token: " + entry.getToken()
+            );
             loadAppointments();
         } catch (Exception ex) {
             MessageDialog.showError(this, "Check In Failed", ex.getMessage());

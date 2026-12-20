@@ -2,6 +2,7 @@
 package com.mycompany.smarthospitalmanagmentsystem.gui.queue;
 
 import com.mycompany.smarthospitalmanagmentsystem.domain.queue.Priority;
+import com.mycompany.smarthospitalmanagmentsystem.domain.clinical.Consultation;
 import com.mycompany.smarthospitalmanagmentsystem.domain.queue.QueueEntry;
 import com.mycompany.smarthospitalmanagmentsystem.domain.queue.QueueStatus;
 import com.mycompany.smarthospitalmanagmentsystem.proxy.PatientQueueProxy;
@@ -14,10 +15,12 @@ import javax.swing.table.DefaultTableModel;
 
 import java.awt.*;
 import java.util.List;
+import java.util.function.Consumer;
 
 public class PatientQueuePanel extends BasePanel {
 
     private final PatientQueueProxy proxy;
+    private final Consumer<Consultation> onOpenConsultation;
 
     private final JTextField doctorField = new JTextField(12);
 
@@ -54,12 +57,13 @@ public class PatientQueuePanel extends BasePanel {
 
     private List<QueueEntry> entries = List.of();
 
-    public PatientQueuePanel(PatientQueueProxy proxy) {
+    public PatientQueuePanel(PatientQueueProxy proxy, Consumer<Consultation> onOpenConsultation) {
 
         super("Patient Queue",
                 "Monitor waiting patients and manage consultation flow.");
 
         this.proxy = proxy;
+        this.onOpenConsultation = onOpenConsultation;
 
         createStats();
         createToolbar();
@@ -133,19 +137,16 @@ public class PatientQueuePanel extends BasePanel {
         panel.setBackground(Theme.BACKGROUND);
 
         JButton startButton = new PrimaryButton("Start Consultation");
-        JButton completeButton = new PrimaryButton("Complete");
         JButton skipButton = new PrimaryButton("No Response");
         JButton cancelButton = new PrimaryButton("Cancel Entry");
         JButton refreshButton = new PrimaryButton("Refresh");
 
         panel.add(startButton);
-        panel.add(completeButton);
         panel.add(skipButton);
         panel.add(cancelButton);
         panel.add(refreshButton);
 
         startButton.addActionListener(e -> startService());
-        completeButton.addActionListener(e -> completeService());
         skipButton.addActionListener(e -> markNoResponse());
         cancelButton.addActionListener(e -> cancelEntry());
         refreshButton.addActionListener(e -> loadQueue());
@@ -323,15 +324,30 @@ public class PatientQueuePanel extends BasePanel {
         if (token == null)
             return;
 
+        String chiefComplaint = JOptionPane.showInputDialog(
+                this,
+                "Enter the patient's chief complaint:",
+                "Start Consultation",
+                JOptionPane.QUESTION_MESSAGE
+        );
+
+        if (chiefComplaint == null) return;
+        if (chiefComplaint.trim().isEmpty()) {
+            MessageDialog.showError(this, "Required", "Chief complaint cannot be empty.");
+            return;
+        }
+
         try {
 
-            proxy.startService(token);
+            Consultation consultation = proxy.startService(token, chiefComplaint.trim());
 
             MessageDialog.showSuccess(
                     this, "Success",
-                    "Consultation started.");
+                    "Consultation created successfully.\nConsultation ID: "
+                            + consultation.getConsultationId());
 
             loadQueue();
+            onOpenConsultation.accept(consultation);
 
         } catch (Exception ex) {
 

@@ -2,6 +2,10 @@ package com.mycompany.smarthospitalmanagmentsystem.proxy;
 
 import com.mycompany.smarthospitalmanagmentsystem.domain.appointment.Appointment;
 import com.mycompany.smarthospitalmanagmentsystem.service.AppointmentService;
+import com.mycompany.smarthospitalmanagmentsystem.service.QueueService;
+import com.mycompany.smarthospitalmanagmentsystem.domain.queue.Priority;
+import com.mycompany.smarthospitalmanagmentsystem.domain.queue.QueueEntry;
+import com.mycompany.smarthospitalmanagmentsystem.domain.appointment.AppointmentStatus;
 import com.mycompany.smarthospitalmanagmentsystem.staff.User;
 import com.mycompany.smarthospitalmanagmentsystem.util.Role;
 
@@ -12,15 +16,18 @@ import java.util.Objects;
 public class AppointmentsProxy {
 
     private final AppointmentService appointmentService;
+    private final QueueService queueService;
     private final Session session;
 
     public AppointmentsProxy(
             AppointmentService appointmentService,
+            QueueService queueService,
             Session session) {
 
         this.appointmentService =
                 Objects.requireNonNull(appointmentService);
 
+        this.queueService = Objects.requireNonNull(queueService);
         this.session = Objects.requireNonNull(session);
     }
 
@@ -99,10 +106,25 @@ public class AppointmentsProxy {
         appointmentService.cancelAppointment(appointmentId);
     }
 
-    public void checkIn(String appointmentId) {
+    public QueueEntry checkIn(String appointmentId) {
 
         checkAccess();
 
-        appointmentService.checkIn(appointmentId);
+        Appointment appointment =
+                appointmentService.getAppointment(appointmentId);
+
+        // If this is the first check-in, update the appointment first.
+        // If a previous queue save failed, allow a retry without duplicating it.
+        if (appointment.getStatus() == AppointmentStatus.BOOKED) {
+            appointmentService.checkIn(appointmentId);
+            appointment = appointmentService.getAppointment(appointmentId);
+        } else if (appointment.getStatus() != AppointmentStatus.CHECKED_IN) {
+            throw new IllegalStateException(
+                    "Only booked appointments can be checked in. Current status: "
+                    + appointment.getStatus()
+            );
+        }
+
+        return queueService.addToQueueIfAbsent(appointment, Priority.NORMAL);
     }
 }

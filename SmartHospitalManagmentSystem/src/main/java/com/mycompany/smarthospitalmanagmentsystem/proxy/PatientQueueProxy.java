@@ -3,6 +3,7 @@ package com.mycompany.smarthospitalmanagmentsystem.proxy;
 import com.mycompany.smarthospitalmanagmentsystem.domain.appointment.Appointment;
 import com.mycompany.smarthospitalmanagmentsystem.domain.queue.Priority;
 import com.mycompany.smarthospitalmanagmentsystem.domain.queue.QueueEntry;
+import com.mycompany.smarthospitalmanagmentsystem.domain.clinical.Consultation;
 import com.mycompany.smarthospitalmanagmentsystem.service.AppointmentService;
 import com.mycompany.smarthospitalmanagmentsystem.service.QueueService;
 import com.mycompany.smarthospitalmanagmentsystem.staff.User;
@@ -81,11 +82,11 @@ public class PatientQueueProxy {
         return queueService.callNext(doctorId);
     }
 
-    public void startService(String token) {
+    public Consultation startService(String token, String chiefComplaint) {
 
         checkAccess();
 
-        queueService.startService(token);
+        return queueService.startService(token, chiefComplaint);
     }
 
     public void completeService(String token) {

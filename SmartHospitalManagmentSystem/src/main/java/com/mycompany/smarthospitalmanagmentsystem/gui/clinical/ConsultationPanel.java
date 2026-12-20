@@ -187,6 +187,7 @@ public class ConsultationPanel extends BasePanel {
 
         String[] columns = {
                 "Consultation ID",
+                "Appointment ID",
                 "Patient ID",
                 "Doctor ID",
                 "Date",
@@ -281,6 +282,11 @@ public class ConsultationPanel extends BasePanel {
 
     // ---------------- LOAD CONSULTATIONS ----------------
 
+    /** Reload records whenever the Clinical page is opened. */
+    public void refreshData() {
+        loadConsultations();
+    }
+
     private void loadConsultations() {
 
         Result<List<Consultation>> result =
@@ -348,6 +354,9 @@ public class ConsultationPanel extends BasePanel {
                     consultation.getConsultationId()
                             .toLowerCase().contains(query)
 
+                    || consultation.getAppointmentId()
+                            .toLowerCase().contains(query)
+
                     || consultation.getPatientId()
                             .toLowerCase().contains(query)
 
@@ -374,6 +383,8 @@ public class ConsultationPanel extends BasePanel {
                 tableModel.addRow(new Object[]{
 
                         consultation.getConsultationId(),
+
+                        consultation.getAppointmentId(),
 
                         consultation.getPatientId(),
 
