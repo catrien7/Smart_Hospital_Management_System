@@ -6,6 +6,8 @@ import com.mycompany.smarthospitalmanagmentsystem.domain.appointment.Appointment
 import com.mycompany.smarthospitalmanagmentsystem.repository.appointment.AppointmentRepository;
 
 import com.mycompany.smarthospitalmanagmentsystem.service.availability.SlotIterable;
+import com.mycompany.smarthospitalmanagmentsystem.staff.Doctor;
+import com.mycompany.smarthospitalmanagmentsystem.repository.*;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -17,12 +19,14 @@ import java.util.Objects;
 public class AvailabilityService {
 
     private final AppointmentRepository appointmentRepository;
+    private final DoctorRepository doctorRepository;
 
     public AvailabilityService(
-            AppointmentRepository appointmentRepository) {
+        AppointmentRepository appointmentRepository,
+        DoctorRepository doctorRepository) {
 
-        this.appointmentRepository =
-            Objects.requireNonNull(appointmentRepository);
+        this.appointmentRepository = Objects.requireNonNull(appointmentRepository);
+        this.doctorRepository = Objects.requireNonNull(doctorRepository);
     }
 
     // Return all available appointment slots.
@@ -82,6 +86,16 @@ public class AvailabilityService {
         }
 
         LocalDateTime end = start.plusMinutes(durationMinutes);
+
+        Doctor doctor = doctorRepository.findById(doctorId)
+        .orElseThrow(() -> new IllegalArgumentException("Doctor not found."));
+
+        LocalTime startTime = start.toLocalTime();  
+        LocalTime endTime = end.toLocalTime();  
+
+        if (!doctor.worksAt(start.getDayOfWeek(), startTime) || !doctor.worksAt(start.getDayOfWeek(), endTime.minusNanos(1))) {  
+            return false;   
+        }   
 
         List<Appointment> appointments =
             appointmentRepository.findByDoctorId(doctorId);

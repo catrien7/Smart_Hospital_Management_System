@@ -85,6 +85,8 @@ public class SmartHospitalManagmentSystem {
         InvoiceRepository invoiceRepository =
                 new FileInvoiceRepository("data/invoices/invoices.ser");
 
+        DoctorRepository docRepo = new FileDoctorRepository();
+
 
         // =========================================
         // 2. ID GENERATOR
@@ -150,7 +152,7 @@ public class SmartHospitalManagmentSystem {
         // =========================================
 
         AvailabilityService availabilityService =
-                new AvailabilityService(appointmentRepository);
+                new AvailabilityService(appointmentRepository,docRepo);
 
         AppointmentService appointmentService =
                 new AppointmentService(
