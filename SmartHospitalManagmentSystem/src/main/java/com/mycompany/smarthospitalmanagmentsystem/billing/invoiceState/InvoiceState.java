@@ -5,12 +5,12 @@
 package com.mycompany.smarthospitalmanagmentsystem.billing.invoiceState;
 
 import java.math.BigDecimal;
-
+import java.io.Serializable;
 /**
  *
  * @author youssra67
  */
-public interface InvoiceState {
+public interface InvoiceState extends Serializable{
 
     boolean canAcceptPayment();
 

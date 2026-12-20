@@ -1,5 +1,6 @@
 package com.mycompany.smarthospitalmanagmentsystem.services;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.mycompany.smarthospitalmanagmentsystem.domain.Patient.*;
@@ -21,7 +22,7 @@ public class patientService {
     this.patRepositry = patRepositry;
   }
    
-public Result<Patient> addSPatient(String name, int age, int phoneNumber, String address, String email){
+public Result<Patient> addSPatient(String name, int age, String phoneNumber, String address, String email){
         if (isBlank(name)|| !Validator.validateName(name)) {
             System.out.println("Invalid name");
             return Result.fail(PatientError.INVALID_PATIENT_NAME);
@@ -53,14 +54,8 @@ public Result<Patient> addSPatient(String name, int age, int phoneNumber, String
 
 
   public List<Patient> getAllPatients() {
-    return patRepositry.getAllPatients();
+    return new ArrayList<>(patRepositry.getAllPatients().values());
 }
-
-
-
-
-
-
 
     private boolean isBlank(String s) {
         return s == null || s.isBlank();

@@ -22,6 +22,11 @@ import com.mycompany.smarthospitalmanagmentsystem.validation.GenerateID;
     }
 
    
+    public Patient(String id, String name2, int age2, String phoneNumber2, String address2, String email2) {
+        //TODO Auto-generated constructor stub
+    }
+
+
     public String getName() {
         return name;
     }
@@ -45,6 +50,32 @@ import com.mycompany.smarthospitalmanagmentsystem.validation.GenerateID;
     public int getPatientid() {
         return Patientid;
     }
+
+    public String getPatientStringid() {
+    return String.valueOf(Patientid);
+}
+    // public Object getPatientId() {
+    //     // TODO Auto-generated method stub
+    //     throw new UnsupportedOperationException("Unimplemented method 'getPatientId'");
+    // }
+
+
+    // public Object getPatientId() {
+    //     // TODO Auto-generated method stub
+    //     throw new UnsupportedOperationException("Unimplemented method 'getPatientId'");
+    // }
+
+
+    // public String getPatientId() {
+    //     // TODO Auto-generated method stub
+    //     throw new UnsupportedOperationException("Unimplemented method 'getPatientId'");
+    // }
+
+
+    // public String getPatientId() {
+    //     // TODO Auto-generated method stub
+    //     throw new UnsupportedOperationException("Unimplemented method 'getPatientId'");
+    // }
     
 
 

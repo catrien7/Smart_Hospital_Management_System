@@ -10,31 +10,36 @@ package com.mycompany.smarthospitalmanagmentsystem.repository;
  */
 import com.mycompany.smarthospitalmanagmentsystem.DataPreservation.Storage;
 import com.mycompany.smarthospitalmanagmentsystem.staff.User;
-import com.mycompany.smarthospitalmanagmentsystem.util.errors.StorageException;
-
+import com.mycompany.smarthospitalmanagmentsystem.DataPreservation.FileHandler;
+import com.mycompany.smarthospitalmanagmentsystem.util.errors.*;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-public class FileUserRepository implements Repository {
-    private final Storage<HashMap<String, User>> storage;
+public class FileUserRepository implements UserRepository {
+    private final Storage<HashMap<String, User>> fileHandler;
     private final String fileName;
     private final Map<String, User> users = new LinkedHashMap<>();
 
-    public FileUserRepository(Storage<HashMap<String, User>> storage, String fileName) {
-        this.storage = storage;
+    public FileUserRepository(String fileName) {
+        this(new FileHandler<>(), fileName);
+    }
+
+    public FileUserRepository(Storage<HashMap<String, User>> fileHandler, String fileName) {
+        this.fileHandler = fileHandler;
         this.fileName = fileName;
-        HashMap<String, User> loaded = storage.load(fileName);   // null on first run
+        HashMap<String, User> loaded = fileHandler.load(fileName);   // null on first run
         if (loaded != null) users.putAll(loaded);
     }
 
+    /** Adds a new user, or replaces an existing one with the same ID (this is also the "update"). */
     @Override
     public synchronized void save(User user) {
         User previous = users.put(user.getId(), user);
         try {
-            storage.save(new LinkedHashMap<>(users), fileName);
+            fileHandler.save(new LinkedHashMap<>(users), fileName);
         } catch (StorageException e) {
             if (previous == null) users.remove(user.getId());     // undo, so memory matches disk
             else users.put(user.getId(), previous);
@@ -60,5 +65,19 @@ public class FileUserRepository implements Repository {
                 .anyMatch(u -> u.getUsername().equalsIgnoreCase(wanted));
     }
 
-    
+   @Override
+public synchronized User FindByUserName(String userName) {
+
+    if (userName == null || userName.isBlank()) {
+        return null;
+    }
+
+    String wanted = userName.trim();
+
+    return users.values().stream()
+            .filter(u -> u.getUsername() != null)
+            .filter(u -> u.getUsername().equalsIgnoreCase(wanted))
+            .findFirst()
+            .orElse(null);
+}
 }

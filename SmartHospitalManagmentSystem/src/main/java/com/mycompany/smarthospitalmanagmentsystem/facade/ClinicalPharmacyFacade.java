@@ -128,6 +128,11 @@ public class ClinicalPharmacyFacade {
                 consultationId);
     }
 
+    public Result<List<Consultation>> getAllConsultations() {
+
+    return consultationService.getAllConsultations();
+}
+
     //PRESCRIPTIONS
 
     public Result<Prescription> createPrescription(

@@ -1,66 +1,50 @@
 package com.mycompany.smarthospitalmanagmentsystem.repository;
 
 import java.util.HashMap;
-import java.awt.List;
-import java.util.Collections;
+import java.util.Map;
 import com.mycompany.smarthospitalmanagmentsystem.DataPreservation.FileHandler;
 import com.mycompany.smarthospitalmanagmentsystem.DataPreservation.Storage;
 import com.mycompany.smarthospitalmanagmentsystem.domain.Patient.Patient;
-import com.mycompany.smarthospitalmanagmentsystem.validation.GenerateID;
-import java.util.ArrayList;
 
-
+/** Existing project spelling retained to avoid breaking current imports. */
 public class patientsRepositry {
+    private static final String FILE = "data/patients/patients.ser";
+    private Map<String, Patient> patients;
+    private final Storage<HashMap<String, Patient>> patientStorage = new FileHandler<>();
 
-    private HashMap<Integer, Patient> patients;
+    public patientsRepositry() { loadPatients(); }
 
-    private Storage<HashMap<Integer, Patient>> Patientstorage = new FileHandler<>();
-
-    public boolean addPatient(Patient p) {
-        if (doesExist(p)) {
-            return false;
-        }
-        patients.put(p.getPatientid(), p);
-        savePatients();
-        return true;
+    public synchronized boolean addPatient(Patient patient) {
+        if (patient == null || patients.containsKey(patient.getPatientStringid())) return false;
+        patients.put(patient.getPatientStringid(), patient);
+        try { savePatients(); return true; }
+        catch (RuntimeException ex) { patients.remove(patient.getPatientStringid()); throw ex; }
     }
 
-    public void deletePatient(int id) {
-        patients.remove(id);
-        savePatients();
+    public synchronized void deletePatient(String id) {
+        Patient old = patients.remove(id);
+        if (old == null) return;
+        try { savePatients(); }
+        catch (RuntimeException ex) { patients.put(id, old); throw ex; }
     }
 
-    public Boolean doesExist(int id) {
-        return patients.containsKey(id);
+    public synchronized Boolean doesExist(String id) { return patients.containsKey(id); }
+
+    public synchronized void loadPatients() {
+        HashMap<String, Patient> loaded = patientStorage.load(FILE);
+        patients = loaded == null ? new HashMap<>() : new HashMap<>(loaded);
     }
 
-    public Boolean doesExist(Patient p) {
-        return patients.containsValue(p);
+    public synchronized void savePatients() {
+        patientStorage.save(new HashMap<>(patients), FILE);
     }
-    public java.util.List<Patient> getAllPatients() {
-    return new ArrayList<>(patients.values());
+
+    public synchronized int count() { return patients.size(); }
+
+
+  public synchronized HashMap<String, Patient> getAllPatients() {
+    return new HashMap<>(patients);
 }
-    
-    public void loadPatients() {
-        HashMap<Integer, Patient> loaded = Patientstorage.load("patients.ser");
-        if (loaded == null) {
-            patients = new HashMap<>();
-        } else {
-            patients = loaded;
-        }
-        if (!patients.isEmpty()) {
-            int maxKey = Collections.max(patients.keySet());
-            GenerateID.setNumOfPatients(maxKey);
-        }
 
-    }
-
-    public void savePatients() {
-        Patientstorage.save(patients, "patients.ser");
-    }
-
-    public int count() {
-        return patients.size();
-    }
 
 }

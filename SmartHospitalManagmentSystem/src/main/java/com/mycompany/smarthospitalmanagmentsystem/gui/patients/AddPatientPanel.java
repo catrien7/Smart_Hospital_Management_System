@@ -144,48 +144,45 @@ public class AddPatientPanel extends JPanel {
     String phoneText = getPatientPhone();
     String address = getPatientAddress();
     String email = getPatientEmail();
-    System.out.println("Age = " + ageText);
-    System.out.println("Phone = " + phoneText);
+
     try {
         int age = Integer.parseInt(ageText);
-        int phone = Integer.parseInt(phoneText);
 
         Result<Patient> result = patientFacade.addPatient(
-            name, age, phone, address, email
+            name, age, phoneText, address, email
         );
 
-       if (result.isOk()) {
+        if (result.isOk()) {
 
-    JOptionPane.showMessageDialog(
-        this,
-        "Patient added successfully!"
-    );
+            JOptionPane.showMessageDialog(
+                this,
+                "Patient added successfully!"
+            );
 
-    if (onPatientAdded != null) {
-        onPatientAdded.run();
-    }
+            if (onPatientAdded != null) {
+                onPatientAdded.run();
+            }
 
-} else {
+        } else {
 
-    JOptionPane.showMessageDialog(
-        this,
-        result.getError().toString(),
-        "Error",
-        JOptionPane.ERROR_MESSAGE
-    );
-}
+            JOptionPane.showMessageDialog(
+                this,
+                result.getError().toString(),
+                "Error",
+                JOptionPane.ERROR_MESSAGE
+            );
+        }
 
     } catch (NumberFormatException ex) {
+
         JOptionPane.showMessageDialog(
             this,
-            "Age and Phone must contain valid numbers.",
+            "Age must contain a valid number.",
             "Invalid Input",
             JOptionPane.ERROR_MESSAGE
         );
     }
 }
-
-
 
 
 

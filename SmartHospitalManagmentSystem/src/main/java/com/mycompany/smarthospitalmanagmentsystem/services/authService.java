@@ -48,6 +48,8 @@ public class authService {
         return s == null || s.isBlank();
     }
 
-
+public User getCurrentUser() {
+    return currentUser;
+}
 
 }

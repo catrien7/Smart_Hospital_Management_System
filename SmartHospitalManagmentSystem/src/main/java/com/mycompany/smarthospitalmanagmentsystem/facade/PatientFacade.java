@@ -15,12 +15,15 @@ public PatientFacade(patientService pService) {
 }
 
 public Result<Patient> addPatient(
-        String name, int age, int phoneNumber,
-        String address, String email) {
+        String name,
+        int age,
+        String phoneNumber,
+        String address,
+        String email) {
 
     return pService.addSPatient(
-    name, age, phoneNumber, address, email
-);
+        name, age, phoneNumber, address, email
+    );
 }
 
 public List<Patient> getAllPatients() {
