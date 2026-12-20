@@ -1,6 +1,4 @@
-
 package com.mycompany.smarthospitalmanagmentsystem;
-
 
 import com.mycompany.smarthospitalmanagmentsystem.DataPreservation.FileHandler;
 import com.mycompany.smarthospitalmanagmentsystem.DataPreservation.Storage;
@@ -27,6 +25,8 @@ import com.mycompany.smarthospitalmanagmentsystem.services.*;
 import com.mycompany.smarthospitalmanagmentsystem.staff.*;
 import com.mycompany.smarthospitalmanagmentsystem.util.IdGenerator;
 import com.mycompany.smarthospitalmanagmentsystem.util.*;
+import com.mycompany.smarthospitalmanagmentsystem.gui.patients.PatientsPanel;
+import com.mycompany.smarthospitalmanagmentsystem.proxy.PatientsProxy;
 
 import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
@@ -47,7 +47,6 @@ public class SmartHospitalManagmentSystem {
             try {
 
                 // 1. Initialize repositories
-
                 patientsRepositry patientRepository
                         = new patientsRepositry();
 
@@ -62,7 +61,6 @@ public class SmartHospitalManagmentSystem {
 
                 PrescriptionRepository prescriptionRepository
                         = new PrescriptionRepository();
-
 
                 MedicationRepository medicationRepository
                         = new MedicationRepository();
@@ -177,6 +175,9 @@ public class SmartHospitalManagmentSystem {
                 StaffProxy staffProxy
                         = new StaffProxy(staffFacade, session);
 
+                PatientsProxy patientsProxy
+                        = new PatientsProxy(patientRepository, session);
+
                 // 5. Show Login JFrame first, then launch MainFrame on success
                 AuthService authService = new AuthService(userRepository, session);
 
@@ -189,6 +190,7 @@ public class SmartHospitalManagmentSystem {
                     loginFrame.dispose();
 
                     StaffPanel staffPanel = new StaffPanel(staffProxy, session, departmentRepository);
+                    PatientsPanel patientsPanel = new PatientsPanel(patientsProxy,idGenerator);
 
                     // 6. Open the main application window with the active session user
                     MainFrame frame = new MainFrame(
@@ -200,6 +202,7 @@ public class SmartHospitalManagmentSystem {
                     );
 
                     frame.setStaffPanel(staffPanel);
+                    frame.setPatientsPanel(patientsPanel);
                     frame.setLocationRelativeTo(null);
                     frame.setVisible(true);
 
@@ -208,7 +211,6 @@ public class SmartHospitalManagmentSystem {
 
                 loginFrame.setContentPane(loginPanel);
                 loginFrame.setVisible(true);
-
 
             } catch (Exception e) {
 

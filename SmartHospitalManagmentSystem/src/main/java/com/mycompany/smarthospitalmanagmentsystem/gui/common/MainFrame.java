@@ -15,6 +15,8 @@ import com.mycompany.smarthospitalmanagmentsystem.gui.theme.UIConstants;
 import com.mycompany.smarthospitalmanagmentsystem.proxy.*;
 import com.mycompany.smarthospitalmanagmentsystem.staff.User;
 import com.mycompany.smarthospitalmanagmentsystem.repository.*;
+import com.mycompany.smarthospitalmanagmentsystem.gui.patients.PatientsPanel;
+import com.mycompany.smarthospitalmanagmentsystem.util.IdGenerator;
 
 import javax.swing.*;
 import java.awt.*;
@@ -45,10 +47,11 @@ public class MainFrame extends JFrame {
     private StaffPanel staffPanel;
     private BillingPanel billingPanel;
     private ReportsPanel reportsPanel;
+    private PatientsPanel patientsPanel;
     private FileDepartmentRepository departmentRepository;
 
     private final NavigationProxy navigationProxy;
-
+    private IdGenerator idGenerator;
     public void setDepartmentRepository(FileDepartmentRepository departmentRepository) {
         this.departmentRepository = departmentRepository;
     }
@@ -132,6 +135,21 @@ public class MainFrame extends JFrame {
     public void setStaffProxy(StaffProxy staffProxy) {
         if (staffProxy != null && session != null) {
             setStaffPanel(new StaffPanel(staffProxy, session, departmentRepository));
+        }
+    }
+
+    public void setPatientsPanel(PatientsPanel patientsPanel) {
+        this.patientsPanel = patientsPanel;
+        if (patientsPanel != null) {
+            addPage("Patients", patientsPanel);
+        } else {
+            addPlaceholderPage("Patients");
+        }
+    }
+
+    public void setPatientsProxy(PatientsProxy patientsProxy) {
+        if (patientsProxy != null) {
+            setPatientsPanel(new PatientsPanel(patientsProxy,idGenerator));
         }
     }
 
@@ -374,6 +392,16 @@ public class MainFrame extends JFrame {
 
         if ("Staff".equals(pageName) && staffPanel != null) {
             staffPanel.refreshUsers();
+        } else if ("Billing".equals(pageName) && billingPanel != null) {
+            billingPanel.refreshData();
+        } else if ("Reports".equals(pageName) && reportsPanel != null) {
+            reportsPanel.loadDashboard();
+        }
+
+        if ("Staff".equals(pageName) && staffPanel != null) {
+            staffPanel.refreshUsers();
+        } else if ("Patients".equals(pageName) && patientsPanel != null) {
+            patientsPanel.refreshPatients();
         } else if ("Billing".equals(pageName) && billingPanel != null) {
             billingPanel.refreshData();
         } else if ("Reports".equals(pageName) && reportsPanel != null) {

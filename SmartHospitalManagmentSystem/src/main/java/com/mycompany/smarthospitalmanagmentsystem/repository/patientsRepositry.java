@@ -10,32 +10,50 @@ import java.util.Optional;
 import java.util.List;
 import java.util.Comparator;
 
-
-
-/** Existing project spelling retained to avoid breaking current imports. */
+/**
+ * Existing project spelling retained to avoid breaking current imports.
+ */
 public class patientsRepositry {
+
     private static final String FILE = "data/patients/patients.ser";
     private Map<String, Patient> patients;
     private final Storage<HashMap<String, Patient>> patientStorage = new FileHandler<>();
 
-    public patientsRepositry() { loadPatients(); }
+    public patientsRepositry() {
+        loadPatients();
+    }
 
     public synchronized boolean addPatient(Patient patient) {
-        if (patient == null || patients.containsKey(patient.getPatientId())) return false;
+        if (patient == null || patients.containsKey(patient.getPatientId())) {
+            return false;
+        }
         patients.put(patient.getPatientId(), patient);
-        try { savePatients(); return true; }
-        catch (RuntimeException ex) { patients.remove(patient.getPatientId()); throw ex; }
+        try {
+            savePatients();
+            return true;
+        } catch (RuntimeException ex) {
+            patients.remove(patient.getPatientId());
+            throw ex;
+        }
 
     }
 
     public synchronized void deletePatient(String id) {
         Patient old = patients.remove(id);
-        if (old == null) return;
-        try { savePatients(); }
-        catch (RuntimeException ex) { patients.put(id, old); throw ex; }
+        if (old == null) {
+            return;
+        }
+        try {
+            savePatients();
+        } catch (RuntimeException ex) {
+            patients.put(id, old);
+            throw ex;
+        }
     }
 
-    public synchronized Boolean doesExist(String id) { return patients.containsKey(id); }
+    public synchronized Boolean doesExist(String id) {
+        return patients.containsKey(id);
+    }
 
     public synchronized void loadPatients() {
         HashMap<String, Patient> loaded = patientStorage.load(FILE);
@@ -45,7 +63,6 @@ public class patientsRepositry {
     public synchronized void savePatients() {
         patientStorage.save(new HashMap<>(patients), FILE);
     }
-
 
     public int count() {
         return patients.size();
@@ -74,6 +91,29 @@ public class patientsRepositry {
 
     private static boolean contains(String value, String needle) {
         return value != null && value.toLowerCase().contains(needle);
+    }
+
+    public synchronized List<Patient> findAll() {
+        return search("");
+    }
+
+    public synchronized boolean updatePatient(Patient updated) {
+        if (updated == null || updated.getPatientId() == null) {
+            return false;
+        }
+        String id = updated.getPatientId();
+        Patient previous = patients.get(id);
+        if (previous == null) {
+            return false;
+        }
+        patients.put(id, updated);
+        try {
+            savePatients();
+            return true;
+        } catch (RuntimeException ex) {
+            patients.put(id, previous);
+            throw ex;
+        }
     }
 
 }
