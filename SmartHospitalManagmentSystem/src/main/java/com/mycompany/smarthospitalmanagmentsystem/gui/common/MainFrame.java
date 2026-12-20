@@ -4,10 +4,12 @@ import com.mycompany.smarthospitalmanagmentsystem.domain.clinical.Consultation;
 import com.mycompany.smarthospitalmanagmentsystem.facade.BillingFacade;
 import com.mycompany.smarthospitalmanagmentsystem.facade.ClinicalPharmacyFacade;
 import com.mycompany.smarthospitalmanagmentsystem.facade.ReportsFacade;
+import com.mycompany.smarthospitalmanagmentsystem.gui.appointment.AppointmentsPanel;
 import com.mycompany.smarthospitalmanagmentsystem.gui.billing.BillingPanel;
 import com.mycompany.smarthospitalmanagmentsystem.gui.clinical.ConsultationPanel;
 import com.mycompany.smarthospitalmanagmentsystem.gui.clinical.ConsultationWorkspacePanel;
 import com.mycompany.smarthospitalmanagmentsystem.gui.pharmacy.PharmacyPanel;
+import com.mycompany.smarthospitalmanagmentsystem.gui.queue.PatientQueuePanel;
 import com.mycompany.smarthospitalmanagmentsystem.gui.reports.ReportsPanel;
 import com.mycompany.smarthospitalmanagmentsystem.gui.staff.StaffPanel;
 import com.mycompany.smarthospitalmanagmentsystem.gui.theme.Theme;
@@ -48,6 +50,9 @@ public class MainFrame extends JFrame {
     private FileDepartmentRepository departmentRepository;
 
     private final NavigationProxy navigationProxy;
+
+    private AppointmentsPanel appointmentsPanel;
+    private PatientQueuePanel patientQueuePanel;
 
     public void setDepartmentRepository(FileDepartmentRepository departmentRepository) {
         this.departmentRepository = departmentRepository;
@@ -385,5 +390,25 @@ public class MainFrame extends JFrame {
         topBar.refreshUser(session);
         sidebar.setActivePage(pageName);
     }
+    
+        public void setAppointmentsPanel(
+                AppointmentsPanel panel) {
+                
+        this.appointmentsPanel = panel;
+                
+        if (panel != null) {
+                addPage("Appointments", panel);
+        }
+        }
+        
+        public void setPatientQueuePanel(
+                PatientQueuePanel panel) {
+                
+        this.patientQueuePanel = panel;
+                
+        if (panel != null) {
+                addPage("Queue", panel);
+        }
+        }
 
 }
