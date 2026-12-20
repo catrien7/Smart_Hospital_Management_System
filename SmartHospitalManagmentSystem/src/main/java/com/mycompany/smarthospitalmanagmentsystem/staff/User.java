@@ -3,10 +3,12 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package com.mycompany.smarthospitalmanagmentsystem.staff;
-import com.mycompany.smarthospitalmanagmentsystem.util.Role;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.Objects;
+
+import com.mycompany.smarthospitalmanagmentsystem.util.Role;
+
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 /**

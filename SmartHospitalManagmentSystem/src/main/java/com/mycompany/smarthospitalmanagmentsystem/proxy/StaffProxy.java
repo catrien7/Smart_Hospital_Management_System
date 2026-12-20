@@ -13,9 +13,9 @@ import com.mycompany.smarthospitalmanagmentsystem.facade.StaffFacade;
 import com.mycompany.smarthospitalmanagmentsystem.staff.Doctor;
 import com.mycompany.smarthospitalmanagmentsystem.staff.DoctorDetails;
 import com.mycompany.smarthospitalmanagmentsystem.staff.User;
+import com.mycompany.smarthospitalmanagmentsystem.util.Result;
 import com.mycompany.smarthospitalmanagmentsystem.util.Role;
 import com.mycompany.smarthospitalmanagmentsystem.util.errors.ErrorCode;
-import com.mycompany.smarthospitalmanagmentsystem.util.Result;
 
 import java.time.DayOfWeek;
 import java.time.LocalTime;

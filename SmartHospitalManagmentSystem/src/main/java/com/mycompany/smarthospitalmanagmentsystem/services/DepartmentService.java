@@ -4,10 +4,10 @@
  */
 package com.mycompany.smarthospitalmanagmentsystem.services;
 
+import com.mycompany.smarthospitalmanagmentsystem.staff.Department;
 import com.mycompany.smarthospitalmanagmentsystem.util.IdGenerator;
 import com.mycompany.smarthospitalmanagmentsystem.util.Result;
 import com.mycompany.smarthospitalmanagmentsystem.util.errors.DepartmentServiceError;
-import com.mycompany.smarthospitalmanagmentsystem.staff.Department;
 import com.mycompany.smarthospitalmanagmentsystem.repository.DepartmentRepository;
 import java.util.Optional;
 import java.util.Comparator;

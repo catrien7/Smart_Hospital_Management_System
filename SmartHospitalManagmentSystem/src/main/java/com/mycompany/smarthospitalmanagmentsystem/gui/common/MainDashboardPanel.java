@@ -1,20 +1,43 @@
 package com.mycompany.smarthospitalmanagmentsystem.gui.common;
 
+import com.mycompany.smarthospitalmanagmentsystem.facade.ReportsFacade;
+import com.mycompany.smarthospitalmanagmentsystem.report.reportGUI.DashboardSnapshot;
+import com.mycompany.smarthospitalmanagmentsystem.util.Result;
 import com.mycompany.smarthospitalmanagmentsystem.gui.components.StatCard;
 import com.mycompany.smarthospitalmanagmentsystem.gui.theme.Theme;
 import com.mycompany.smarthospitalmanagmentsystem.gui.theme.UIConstants;
 
 import javax.swing.*;
-import javax.swing.table.DefaultTableModel;
-import javax.swing.table.JTableHeader;
-
 import java.awt.*;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
 public class MainDashboardPanel extends JPanel {
 
-    public MainDashboardPanel() {
+    private final ReportsFacade reportsFacade;
+
+    private final StatCard patientsCard =
+            new StatCard("Registered Patients", "0", Theme.PRIMARY);
+
+    private final StatCard appointmentsCard =
+            new StatCard("Today's Appointments", "0", Theme.SECONDARY);
+
+    private final StatCard waitingCard =
+            new StatCard("Waiting Patients", "0", Theme.WARNING);
+
+    private final StatCard revenueCard =
+            new StatCard("Today's Revenue", "0 EGP", Theme.SUCCESS);
+
+    private final JLabel statusLabel =
+            new JLabel("Loading dashboard...");
+
+    private final JButton refreshButton =
+            new JButton("Refresh");
+
+    public MainDashboardPanel(ReportsFacade reportsFacade) {
+
+        this.reportsFacade = reportsFacade;
 
         setLayout(new BorderLayout());
 
@@ -24,104 +47,91 @@ public class MainDashboardPanel extends JPanel {
                 24, 28, 24, 28
         ));
 
-      
-        JPanel dashboardContent = new JPanel();
+        createDashboard();
 
-        dashboardContent.setLayout(new BoxLayout(
-                dashboardContent, BoxLayout.Y_AXIS
-        ));
-
-        dashboardContent.setBackground(Theme.BACKGROUND);
-
-   
-        dashboardContent.add(createWelcomeSection());
-
-        dashboardContent.add(Box.createVerticalStrut(25));
-
-        dashboardContent.add(createStatisticsSection());
-
-        dashboardContent.add(Box.createVerticalStrut(25));
-
-        dashboardContent.add(createInformationSection());
-
-        add(dashboardContent, BorderLayout.NORTH);
+        loadDashboard();
     }
 
-    
 
-    private JPanel createWelcomeSection() {
+    private void createDashboard() {
 
-        JPanel panel = new JPanel(new BorderLayout());
+        JPanel content = new JPanel();
+
+        content.setLayout(
+                new BoxLayout(content, BoxLayout.Y_AXIS)
+        );
+
+        content.setBackground(Theme.BACKGROUND);
+
+        content.add(createHeader());
+
+        content.add(Box.createVerticalStrut(25));
+
+        content.add(createStatistics());
+
+        content.add(Box.createVerticalStrut(25));
+
+        content.add(createInformationPanel());
+
+        add(content, BorderLayout.NORTH);
+    }
+
+
+    private JPanel createHeader() {
+
+        JPanel panel =
+                new JPanel(new BorderLayout());
 
         panel.setBackground(Theme.BACKGROUND);
 
-        JLabel welcome = new JLabel("Hospital Overview");
+        JPanel titlePanel = new JPanel();
 
-        welcome.setFont(UIConstants.FONT_TITLE);
-        welcome.setForeground(Theme.TEXT_PRIMARY);
-
-        String date = LocalDate.now().format(
-                DateTimeFormatter.ofPattern("EEEE, dd MMMM yyyy")
+        titlePanel.setLayout(
+                new BoxLayout(titlePanel, BoxLayout.Y_AXIS)
         );
 
-        JLabel dateLabel = new JLabel(date);
+        titlePanel.setBackground(Theme.BACKGROUND);
 
-        dateLabel.setFont(UIConstants.FONT_SUBTITLE);
-        dateLabel.setForeground(Theme.TEXT_SECONDARY);
+        JLabel title = new JLabel("Hospital Overview");
 
-        JPanel textPanel = new JPanel();
+        title.setFont(UIConstants.FONT_TITLE);
+        title.setForeground(Theme.TEXT_PRIMARY);
 
-        textPanel.setLayout(new BoxLayout(
-                textPanel, BoxLayout.Y_AXIS
-        ));
+        JLabel date = new JLabel(
+                LocalDate.now().format(
+                        DateTimeFormatter.ofPattern(
+                                "EEEE, dd MMMM yyyy"
+                        )
+                )
+        );
 
-        textPanel.setBackground(Theme.BACKGROUND);
+        date.setFont(UIConstants.FONT_SUBTITLE);
+        date.setForeground(Theme.TEXT_SECONDARY);
 
-        textPanel.add(welcome);
+        titlePanel.add(title);
+        titlePanel.add(Box.createVerticalStrut(5));
+        titlePanel.add(date);
 
-        textPanel.add(Box.createVerticalStrut(6));
+        refreshButton.addActionListener(
+                e -> loadDashboard()
+        );
 
-        textPanel.add(dateLabel);
-
-        panel.add(textPanel, BorderLayout.WEST);
+        panel.add(titlePanel, BorderLayout.WEST);
+        panel.add(refreshButton, BorderLayout.EAST);
 
         return panel;
     }
 
-  
 
-    private JPanel createStatisticsSection() {
+    private JPanel createStatistics() {
 
-        JPanel panel = new JPanel(new GridLayout(1, 4, 16, 0));
+        JPanel panel =
+                new JPanel(new GridLayout(1, 4, 16, 0));
 
         panel.setBackground(Theme.BACKGROUND);
 
-        panel.setMaximumSize(new Dimension(
-                Integer.MAX_VALUE, 125
-        ));
-
-        StatCard patientsCard = new StatCard(
-                "Total Patients",
-                "245",
-                Theme.PRIMARY
-        );
-
-        StatCard appointmentsCard = new StatCard(
-                "Today's Appointments",
-                "38",
-                Theme.SECONDARY
-        );
-
-        StatCard waitingCard = new StatCard(
-                "Waiting Patients",
-                "12",
-                Theme.WARNING
-        );
-
-        StatCard revenueCard = new StatCard(
-                "Today's Revenue",
-                "12,500 EGP",
-                Theme.PRIMARY
+        panel.setMaximumSize(
+                new Dimension(Integer.MAX_VALUE, 125)
         );
 
         panel.add(patientsCard);
@@ -133,182 +143,90 @@ public class MainDashboardPanel extends JPanel {
     }
 
 
-    private JPanel createInformationSection() {
+    private JPanel createInformationPanel() {
 
-        JPanel panel = new JPanel(new GridLayout(1, 2, 20, 0));
+        JPanel panel =
+                new JPanel(new BorderLayout());
 
-        panel.setBackground(Theme.BACKGROUND);
+        panel.setBackground(Theme.WHITE);
 
-        panel.add(createAppointmentsPanel());
+        panel.setBorder(
+                BorderFactory.createCompoundBorder(
+                        BorderFactory.createLineBorder(Theme.BORDER),
+                        BorderFactory.createEmptyBorder(
+                                20, 20, 20, 20
+                        )
+                )
+        );
 
-        panel.add(createLowStockPanel());
-
-        return panel;
-    }
-
-  
-
-    private JPanel createAppointmentsPanel() {
-
-        JPanel panel = createWhitePanel();
-
-        panel.setLayout(new BorderLayout(0, 15));
-
-        JLabel title = new JLabel("Today's Appointments");
+        JLabel title =
+                new JLabel("Dashboard Information");
 
         title.setFont(UIConstants.FONT_MEDIUM);
         title.setForeground(Theme.TEXT_PRIMARY);
 
-        String[] columns = {
-            "Patient",
-            "Doctor",
-            "Time",
-            "Status"
-        };
-
-        Object[][] data = {
-            {"Ahmed Hassan", "Dr. Ali", "09:00 AM", "Booked"},
-            {"Sara Mohamed", "Dr. Mona", "10:00 AM", "Completed"},
-            {"Omar Ahmed", "Dr. Ali", "11:00 AM", "Booked"},
-            {"Mariam Adel", "Dr. Hany", "12:00 PM", "Waiting"}
-        };
-
-        DefaultTableModel model = new DefaultTableModel(
-                data, columns
-        ) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
-
-        JTable table = new JTable(model);
-
-        table.setRowHeight(38);
-
-        table.setFont(UIConstants.FONT_REGULAR);
-
-        table.setForeground(Theme.TEXT_PRIMARY);
-
-        table.setBackground(Theme.WHITE);
-
-        table.setShowGrid(false);
-
-        table.setIntercellSpacing(new Dimension(0, 0));
-
-        JTableHeader header = table.getTableHeader();
-
-        header.setFont(UIConstants.FONT_MEDIUM);
-
-        header.setBackground(Theme.BACKGROUND);
-
-        header.setForeground(Theme.TEXT_SECONDARY);
-
-        header.setPreferredSize(new Dimension(0, 40));
-
-        JScrollPane scrollPane = new JScrollPane(table);
-
-        scrollPane.setBorder(BorderFactory.createEmptyBorder());
-
-        scrollPane.getViewport().setBackground(Theme.WHITE);
+        statusLabel.setFont(UIConstants.FONT_REGULAR);
+        statusLabel.setForeground(Theme.TEXT_SECONDARY);
 
         panel.add(title, BorderLayout.NORTH);
-
-        panel.add(scrollPane, BorderLayout.CENTER);
-
-        return panel;
-    }
-
-
-    private JPanel createLowStockPanel() {
-
-        JPanel panel = createWhitePanel();
-
-        panel.setLayout(new BorderLayout(0, 15));
-
-        JLabel title = new JLabel("Pharmacy Alerts");
-
-        title.setFont(UIConstants.FONT_MEDIUM);
-
-        title.setForeground(Theme.TEXT_PRIMARY);
-
-        JPanel itemsPanel = new JPanel();
-
-        itemsPanel.setLayout(new BoxLayout(
-                itemsPanel, BoxLayout.Y_AXIS
-        ));
-
-        itemsPanel.setBackground(Theme.WHITE);
-
-        itemsPanel.add(createStockItem(
-                "Paracetamol",
-                "5 units remaining",
-                Theme.ERROR
-        ));
-
-        itemsPanel.add(Box.createVerticalStrut(15));
-
-        itemsPanel.add(createStockItem(
-                "Amoxicillin",
-                "8 units remaining",
-                Theme.WARNING
-        ));
-
-        itemsPanel.add(Box.createVerticalStrut(15));
-
-        itemsPanel.add(createStockItem(
-                "Ibuprofen",
-                "3 units remaining",
-                Theme.ERROR
-        ));
-
-        panel.add(title, BorderLayout.NORTH);
-
-        panel.add(itemsPanel, BorderLayout.CENTER);
+        panel.add(statusLabel, BorderLayout.CENTER);
 
         return panel;
     }
 
-    private JPanel createStockItem(
-            String medication,
-            String quantity,
-            Color statusColor) {
 
-        JPanel panel = new JPanel(new BorderLayout());
+    public void loadDashboard() {
 
-        panel.setBackground(Theme.WHITE);
+        refreshButton.setEnabled(false);
 
-        JLabel nameLabel = new JLabel(medication);
+        Result<DashboardSnapshot> result =
+                reportsFacade.getDashboard();
 
-        nameLabel.setFont(UIConstants.FONT_MEDIUM);
+        refreshButton.setEnabled(true);
 
-        nameLabel.setForeground(Theme.TEXT_PRIMARY);
+        if (result == null || !result.isOk()
+                || result.getValue() == null) {
 
-        JLabel quantityLabel = new JLabel(quantity);
+            statusLabel.setText(
+                    "Unable to load dashboard information."
+            );
 
-        quantityLabel.setFont(UIConstants.FONT_SUBTITLE);
+            return;
+        }
 
-        quantityLabel.setForeground(statusColor);
+        DashboardSnapshot snapshot = result.getValue();
 
-        panel.add(nameLabel, BorderLayout.NORTH);
+        patientsCard.setValue(
+                String.valueOf(snapshot.registeredPatients())
+        );
 
-        panel.add(quantityLabel, BorderLayout.SOUTH);
+        appointmentsCard.setValue(
+                String.valueOf(snapshot.todaysAppointments())
+        );
 
-        return panel;
-    }
+        waitingCard.setValue(
+                String.valueOf(snapshot.waitingPatients())
+        );
 
-   
-    private JPanel createWhitePanel() {
+        BigDecimal revenue = snapshot.revenueToday();
 
-        JPanel panel = new JPanel();
+        revenueCard.setValue(
+                (revenue == null ? "0" : revenue.toPlainString())
+                        + " EGP"
+        );
 
-        panel.setBackground(Theme.WHITE);
+        int lowStock = snapshot.lowStock() == null
+                ? 0
+                : snapshot.lowStock().size();
 
-        panel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(Theme.BORDER),
-                BorderFactory.createEmptyBorder(20, 20, 20, 20)
-        ));
+        statusLabel.setText(
+                "Dashboard updated successfully. "
+                + "Low-stock medications: "
+                + lowStock
+                + "."
+        );
 
-        return panel;
+        revalidate();
+        repaint();
     }
 }

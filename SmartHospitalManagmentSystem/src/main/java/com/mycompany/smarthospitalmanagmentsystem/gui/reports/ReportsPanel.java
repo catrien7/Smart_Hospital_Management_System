@@ -3,8 +3,8 @@
 package com.mycompany.smarthospitalmanagmentsystem.gui.reports;
 
 import com.mycompany.smarthospitalmanagmentsystem.facade.ReportsFacade;
-import com.mycompany.smarthospitalmanagmentsystem.util.Result;
 import com.mycompany.smarthospitalmanagmentsystem.report.reportGUI.*;
+import com.mycompany.smarthospitalmanagmentsystem.util.Result;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;

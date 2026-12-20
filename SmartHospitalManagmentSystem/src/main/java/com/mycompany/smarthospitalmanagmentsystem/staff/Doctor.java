@@ -4,13 +4,14 @@
  */
 package com.mycompany.smarthospitalmanagmentsystem.staff;
 
-import com.mycompany.smarthospitalmanagmentsystem.util.WorkingHours;
-import com.mycompany.smarthospitalmanagmentsystem.util.Role;
 import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.util.EnumMap;
 import java.util.Map;
+
+import com.mycompany.smarthospitalmanagmentsystem.util.Role;
+import com.mycompany.smarthospitalmanagmentsystem.util.WorkingHours;
 
 /**
  *

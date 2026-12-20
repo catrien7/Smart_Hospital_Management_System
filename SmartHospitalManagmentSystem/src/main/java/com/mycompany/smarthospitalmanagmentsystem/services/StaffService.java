@@ -4,17 +4,17 @@
  */
 package com.mycompany.smarthospitalmanagmentsystem.services;
 
-import com.mycompany.smarthospitalmanagmentsystem.util.errors.ErrorCode;
-import com.mycompany.smarthospitalmanagmentsystem.util.errors.StaffError;
 import com.mycompany.smarthospitalmanagmentsystem.validation.passwordHasher;
-import com.mycompany.smarthospitalmanagmentsystem.util.IdGenerator;
-import com.mycompany.smarthospitalmanagmentsystem.util.WorkingHours;
-import com.mycompany.smarthospitalmanagmentsystem.util.PasswordHasher;
-import com.mycompany.smarthospitalmanagmentsystem.util.Result;
-import com.mycompany.smarthospitalmanagmentsystem.util.Role;
 import com.mycompany.smarthospitalmanagmentsystem.staff.Doctor;
 import com.mycompany.smarthospitalmanagmentsystem.staff.DoctorDetails;
 import com.mycompany.smarthospitalmanagmentsystem.staff.User;
+import com.mycompany.smarthospitalmanagmentsystem.util.IdGenerator;
+import com.mycompany.smarthospitalmanagmentsystem.util.PasswordHasher;
+import com.mycompany.smarthospitalmanagmentsystem.util.Result;
+import com.mycompany.smarthospitalmanagmentsystem.util.Role;
+import com.mycompany.smarthospitalmanagmentsystem.util.WorkingHours;
+import com.mycompany.smarthospitalmanagmentsystem.util.errors.ErrorCode;
+import com.mycompany.smarthospitalmanagmentsystem.util.errors.StaffError;
 import com.mycompany.smarthospitalmanagmentsystem.repository.*;
 import java.util.Optional;
 import java.util.List;

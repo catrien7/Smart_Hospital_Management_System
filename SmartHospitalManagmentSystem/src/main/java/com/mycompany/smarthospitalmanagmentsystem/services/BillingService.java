@@ -18,10 +18,7 @@ import com.mycompany.smarthospitalmanagmentsystem.billing.discount.DiscountStrat
 import com.mycompany.smarthospitalmanagmentsystem.billing.discount.FixedDiscount;
 import com.mycompany.smarthospitalmanagmentsystem.billing.invoiceState.InvoiceStatusEnum;
 import com.mycompany.smarthospitalmanagmentsystem.domain.people.patient.Patient;
-import com.mycompany.smarthospitalmanagmentsystem.util.errors.PaymentError;
-import com.mycompany.smarthospitalmanagmentsystem.util.errors.InvoiceError;
-import com.mycompany.smarthospitalmanagmentsystem.util.IdGenerator;
-import com.mycompany.smarthospitalmanagmentsystem.util.Result;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
@@ -32,6 +29,10 @@ import java.util.Optional;
 
 import com.mycompany.smarthospitalmanagmentsystem.repository.InvoiceRepository;
 import com.mycompany.smarthospitalmanagmentsystem.repository.patientsRepositry;
+import com.mycompany.smarthospitalmanagmentsystem.util.IdGenerator;
+import com.mycompany.smarthospitalmanagmentsystem.util.Result;
+import com.mycompany.smarthospitalmanagmentsystem.util.errors.InvoiceError;
+import com.mycompany.smarthospitalmanagmentsystem.util.errors.PaymentError;
 
 public class BillingService {
 

@@ -1,291 +1,305 @@
-
 package com.mycompany.smarthospitalmanagmentsystem;
 
-import com.mycompany.smarthospitalmanagmentsystem.facade.ClinicalPharmacyFacade;
-import com.mycompany.smarthospitalmanagmentsystem.facade.PatientFacade;
-import com.mycompany.smarthospitalmanagmentsystem.gui.common.LoginFrame;
-import com.mycompany.smarthospitalmanagmentsystem.gui.common.MainFrame;
-import com.mycompany.smarthospitalmanagmentsystem.proxy.MedicalRecordProxy;
-import com.mycompany.smarthospitalmanagmentsystem.proxy.RealMedicalRecordAccess;
+import com.mycompany.smarthospitalmanagmentsystem.facade.*;
+import com.mycompany.smarthospitalmanagmentsystem.gui.common.*;
+import com.mycompany.smarthospitalmanagmentsystem.proxy.*;
 import com.mycompany.smarthospitalmanagmentsystem.repository.*;
+import com.mycompany.smarthospitalmanagmentsystem.repository.appointment.*;
+import com.mycompany.smarthospitalmanagmentsystem.repository.queue.*;
+import com.mycompany.smarthospitalmanagmentsystem.service.*;
 import com.mycompany.smarthospitalmanagmentsystem.services.*;
-import com.mycompany.smarthospitalmanagmentsystem.staff.User;
-import com.mycompany.smarthospitalmanagmentsystem.util.Role;
+import com.mycompany.smarthospitalmanagmentsystem.staff.*;
+import com.mycompany.smarthospitalmanagmentsystem.staff.strategy.queue.FifoStrategy;
+import com.mycompany.smarthospitalmanagmentsystem.util.*;
 import com.mycompany.smarthospitalmanagmentsystem.validation.passwordHasher;
 
-import javax.swing.JFrame;
-import javax.swing.JOptionPane;
-import javax.swing.SwingUtilities;
-
-// public class SmartHospitalManagmentSystem {
-
-//     public static void main(String[] args) {
-
-//         System.out.println("Starting Smart Hospital Management System...");
-
-//         SwingUtilities.invokeLater(() -> {
-
-//             try {
-
-//                 // 1. Initialize repositories
-
-//                 patientsRepositry patientRepository =
-//                         new patientsRepositry();
-
-//                 ConsultationRepository consultationRepository =
-//                         new ConsultationRepository();
-
-//                 MedicalRecordRepository medicalRecordRepository =
-//                         new MedicalRecordRepository();
-
-//                 TestRequestRepository testRequestRepository =
-//                         new TestRequestRepository();
-
-//                 PrescriptionRepository prescriptionRepository =
-//                         new PrescriptionRepository();
-
-//                 MedicationRepository medicationRepository =
-//                         new MedicationRepository();
-
-
-//                 // 2. Initialize services
-
-//                 ConsultationService consultationService =
-//                         new ConsultationService(
-//                                 consultationRepository,
-//                                 medicalRecordRepository,
-//                                 testRequestRepository,
-//                                 prescriptionRepository,
-//                                 patientRepository
-//                         );
-
-//                 InventoryService inventoryService =
-//                         new InventoryService(medicationRepository);
-
-//                 PharmacyService pharmacyService =
-//                         new PharmacyService(
-//                                 prescriptionRepository,
-//                                 inventoryService
-//                         );
-                 
-//                  patientService pService=new patientService(patientRepository);      
-
-//                 // 3. Initialize Medical Record Proxy
-
-//                 MedicalRecordProxy medicalRecordProxy =
-//                         new MedicalRecordProxy(
-//                                 new RealMedicalRecordAccess(
-//                                         consultationService
-//                                 )
-//                         );
-
-
-//                 // 4. Initialize Facade
-
-//                 ClinicalPharmacyFacade clinicalFacade =
-//                         new ClinicalPharmacyFacade(
-//                                 consultationService,
-//                                 inventoryService,
-//                                 pharmacyService,
-//                                 medicalRecordProxy
-//                         );
-
-//                 PatientFacade patientFacade=new PatientFacade(pService);
-                
-                
-                
-                
-//                 // 5. Temporary test user
-//                 // Replace with your actual login integration later.
-
-//                 User testDoctor = new User(
-//                         "DOC-001",
-//                         "Dr. Test Doctor",
-//                         "testdoctor",
-//                         "temporary",
-//                         "01000000000",
-//                         "doctor@test.com",
-//                         Role.DOCTOR
-//                 );
-
-
-//    // 6. Open the main application window
-
-//                 MainFrame frame = new MainFrame(
-//                         clinicalFacade,
-//                         patientFacade
-//                         ,testDoctor
-//                 );
-
-//                 frame.setLocationRelativeTo(null);
-//                 frame.setVisible(true);
-
-//                 System.out.println("Application window opened successfully.");
-
-//             } catch (Exception e) {
-
-//                 System.err.println("Failed to start the application:");
-//                 e.printStackTrace();
-
-//             }
-
-//         });
-//     }
-// }
+import javax.swing.*;
+import java.time.Clock;
 
 public class SmartHospitalManagmentSystem {
 
     public static void main(String[] args) {
 
-        System.out.println("Starting Smart Hospital Management System...");
-
         SwingUtilities.invokeLater(() -> {
 
             try {
-
-                // 1. Initialize repositories
-
-                patientsRepositry patientRepository =
-                        new patientsRepositry();
-
-                ConsultationRepository consultationRepository =
-                        new ConsultationRepository();
-
-                MedicalRecordRepository medicalRecordRepository =
-                        new MedicalRecordRepository();
-
-                TestRequestRepository testRequestRepository =
-                        new TestRequestRepository();
-
-                PrescriptionRepository prescriptionRepository =
-                        new PrescriptionRepository();
-
-                MedicationRepository medicationRepository =
-                        new MedicationRepository();
-
-
-                // 2. Initialize services
-
-                ConsultationService consultationService =
-                        new ConsultationService(
-                                consultationRepository,
-                                medicalRecordRepository,
-                                testRequestRepository,
-                                prescriptionRepository,
-                                patientRepository
-                        );
-
-                InventoryService inventoryService =
-                        new InventoryService(medicationRepository);
-
-                PharmacyService pharmacyService =
-                        new PharmacyService(
-                                prescriptionRepository,
-                                inventoryService
-                        );
-
-                patientService pService =
-                        new patientService(patientRepository);
-
-
-                // 3. Initialize Medical Record Proxy
-
-                MedicalRecordProxy medicalRecordProxy =
-                        new MedicalRecordProxy(
-                                new RealMedicalRecordAccess(consultationService)
-                        );
-
-
-                // 4. Initialize Facades
-
-                ClinicalPharmacyFacade clinicalFacade =
-                        new ClinicalPharmacyFacade(
-                                consultationService,
-                                inventoryService,
-                                pharmacyService,
-                                medicalRecordProxy
-                        );
-
-                PatientFacade patientFacade =
-                        new PatientFacade(pService);
-
-
-                // 5. Initialize User Repository
-
-                UserRepository userRepository =
-                        new FileUserRepository("data/users/users.ser");
-
-
-                // 6. Create temporary test user if not exists
-
-                if (!userRepository.existsByUsername("testdoctor")) {
-
-                    passwordHasher hasher = new passwordHasher();
-
-                    User testDoctor = new User(
-                            "DOC-001",
-                            "Dr. Test Doctor",
-                            "testdoctor",
-                            hasher.hashPassword("123456"),
-                            "01000000000",
-                            "doctor@test.com",
-                            Role.DOCTOR
-                    );
-
-                    userRepository.save(testDoctor);
-                }
-
-
-                // 7. Initialize Authentication Service
-
-                authService auth =
-                        new authService(
-                                userRepository,
-                                new passwordHasher()
-                        );
-
-
-                // 8. Open Login Window
-
-                JFrame loginWindow = new JFrame("Smart Hospital - Login");
-
-                LoginFrame loginPanel = new LoginFrame(auth);
-
-                loginPanel.setOnLoginSuccess(() -> {
-
-                    User loggedInUser = auth.getCurrentUser();
-
-                    loginWindow.dispose();
-
-                    MainFrame frame = new MainFrame(
-                            clinicalFacade,
-                            patientFacade,
-                            loggedInUser
-                    );
-
-                    frame.setLocationRelativeTo(null);
-                    frame.setVisible(true);
-                });
-
-                loginWindow.setContentPane(loginPanel);
-                loginWindow.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-                loginWindow.pack();
-                loginWindow.setLocationRelativeTo(null);
-                loginWindow.setVisible(true);
-
+                initializeApplication();
 
             } catch (Exception e) {
 
-                System.err.println("Failed to start the application:");
                 e.printStackTrace();
 
                 JOptionPane.showMessageDialog(
                         null,
-                        "Failed to start the application:\n" + e.getMessage(),
+                        "Application initialization failed:\n"
+                                + e.getMessage(),
                         "Startup Error",
                         JOptionPane.ERROR_MESSAGE
                 );
             }
         });
+    }
+
+    private static void initializeApplication() {
+
+        // =====================================
+        // 1. REPOSITORIES
+        // =====================================
+
+        patientsRepositry patientRepository =
+                new patientsRepositry();
+
+        ConsultationRepository consultationRepository =
+                new ConsultationRepository();
+
+        MedicalRecordRepository medicalRecordRepository =
+                new MedicalRecordRepository();
+
+        TestRequestRepository testRequestRepository =
+                new TestRequestRepository();
+
+        PrescriptionRepository prescriptionRepository =
+                new PrescriptionRepository();
+
+        MedicationRepository medicationRepository =
+                new MedicationRepository();
+
+        UserRepository userRepository =
+                new FileUserRepository("data/users/users.ser");
+
+        AppointmentRepository appointmentRepository =
+                new FileAppointmentRepository();
+
+        QueueRepository queueRepository =
+                new FileQueueRepository();
+
+        InvoiceRepository invoiceRepository =
+                new FileInvoiceRepository("data/invoices/invoices.ser");
+
+
+        // =====================================
+        // 2. ID GENERATOR
+        // =====================================
+
+        IdGenerator ids = new IdGenerator(
+                new com.mycompany.smarthospitalmanagmentsystem.DataPreservation.FileHandler<>(),
+                "data/id-counters.ser"
+        );
+
+
+        // =====================================
+        // 3. PATIENT SERVICE
+        // =====================================
+
+        patientService patientService =
+                new patientService(patientRepository);
+
+        PatientFacade patientFacade =
+                new PatientFacade(patientService);
+
+
+        // =====================================
+        // 4. CLINICAL AND PHARMACY SERVICES
+        // =====================================
+
+        ConsultationService consultationService =
+                new ConsultationService(
+                        consultationRepository,
+                        medicalRecordRepository,
+                        testRequestRepository,
+                        prescriptionRepository,
+                        patientRepository
+                );
+
+        InventoryService inventoryService =
+                new InventoryService(medicationRepository);
+
+        PharmacyService pharmacyService =
+                new PharmacyService(
+                        prescriptionRepository,
+                        inventoryService
+                );
+
+        MedicalRecordProxy medicalRecordProxy =
+                new MedicalRecordProxy(
+                        new RealMedicalRecordAccess(
+                                consultationService
+                        )
+                );
+
+        ClinicalPharmacyFacade clinicalFacade =
+                new ClinicalPharmacyFacade(
+                        consultationService,
+                        inventoryService,
+                        pharmacyService,
+                        medicalRecordProxy
+                );
+
+
+        // =====================================
+        // 5. APPOINTMENT SERVICE
+        // =====================================
+
+        AvailabilityService availabilityService =
+                new AvailabilityService(appointmentRepository);
+
+        AppointmentService appointmentService =
+                new AppointmentService(
+                        appointmentRepository,
+                        availabilityService
+                );
+
+
+        // =====================================
+        // 6. QUEUE SERVICE
+        // =====================================
+
+        QueueService queueService =
+                new QueueService(
+                        queueRepository,
+                        new TokenGenerator(),
+                        new FifoStrategy(),
+                        appointmentService
+                );
+
+
+        // =====================================
+        // 7. BILLING SERVICE
+        // =====================================
+
+        BillingService billingService =
+                new BillingService(
+                        invoiceRepository,
+                        patientRepository,
+                        ids,
+                        Clock.systemDefaultZone()
+                );
+
+        BillingFacade realBillingFacade =
+                new DefaultBillingFacade(billingService);
+
+
+        // =====================================
+        // 8. AUTHENTICATION
+        // =====================================
+
+        passwordHasher hasher = new passwordHasher();
+
+        if (!userRepository.existsByUsername("testdoctor")) {
+
+            User testDoctor = new User(
+                    "DOC-001",
+                    "Dr. Test Doctor",
+                    "testdoctor",
+                    hasher.hashPassword("123456"),
+                    "01000000000",
+                    "doctor@test.com",
+                    Role.DOCTOR
+            );
+
+            userRepository.save(testDoctor);
+        }
+
+        authService auth =
+                new authService(userRepository, hasher);
+
+
+        // =====================================
+        // 9. REPORTING
+        // =====================================
+
+        ReportService reportService =
+                new ReportService(
+                        invoiceRepository,
+                        userRepository,
+                        medicationRepository,
+                        patientRepository,
+
+                        // Appointment information
+                        range -> appointmentRepository.findAll()
+                                .stream()
+                                .filter(a -> range.contains(a.getDateTime()))
+                                .map(a -> new com.mycompany.smarthospitalmanagmentsystem.report.reportGUI.AppointmentInfo(
+                                        a.getId(),
+                                        a.getDateTime().toLocalDate(),
+                                        a.getDateTime().toLocalTime(),
+                                        a.getDoctorId(),
+                                        a.getPatientId(),
+                                        a.getStatus().toString()
+                                ))
+                                .toList(),
+
+                        // Waiting count
+                        () -> 0,
+
+                        Clock.systemDefaultZone()
+                );
+
+        ReportsFacade reportsFacade =
+                new DefaultReportsFacade(reportService);
+
+
+        // =====================================
+        // 10. LOGIN WINDOW
+        // =====================================
+
+        Session session = new Session();
+
+        JFrame loginWindow =
+                new JFrame("Smart Hospital - Login");
+
+        LoginFrame loginPanel =
+                new LoginFrame(auth);
+
+        loginPanel.setOnLoginSuccess(() -> {
+
+            User loggedInUser = auth.getCurrentUser();
+
+            session.login(loggedInUser);
+
+            loginWindow.dispose();
+
+            // Create proxies after login.
+            // They use the authenticated session.
+
+            AppointmentsProxy appointmentsProxy =
+                    new AppointmentsProxy(
+                            appointmentService,
+                            session
+                    );
+
+            PatientQueueProxy queueProxy =
+                    new PatientQueueProxy(
+                            queueService,
+                            appointmentService,
+                            session
+                    );
+
+            BillingFacade billingProxy =
+                    new BillingFacadeProxy(
+                            realBillingFacade,
+                            session
+                    );
+
+            MainFrame frame = new MainFrame(
+                    clinicalFacade,
+                    patientFacade,
+                    appointmentsProxy,
+                    queueProxy,
+                    billingProxy,
+                    reportsFacade,
+                    session,
+                    loggedInUser
+            );
+
+            frame.setLocationRelativeTo(null);
+            frame.setVisible(true);
+        });
+
+        loginWindow.setContentPane(loginPanel);
+        loginWindow.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        loginWindow.pack();
+        loginWindow.setLocationRelativeTo(null);
+        loginWindow.setVisible(true);
     }
 }

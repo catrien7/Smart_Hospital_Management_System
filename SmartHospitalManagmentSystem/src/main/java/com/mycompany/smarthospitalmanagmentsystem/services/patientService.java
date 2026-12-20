@@ -10,7 +10,6 @@ import com.mycompany.smarthospitalmanagmentsystem.repository.patientsRepositry;
 import com.mycompany.smarthospitalmanagmentsystem.staff.DoctorDetails;
 import com.mycompany.smarthospitalmanagmentsystem.staff.User;
 import com.mycompany.smarthospitalmanagmentsystem.util.IdGenerator;
-
 import com.mycompany.smarthospitalmanagmentsystem.util.Result;
 import com.mycompany.smarthospitalmanagmentsystem.util.errors.PatientError;
 import com.mycompany.smarthospitalmanagmentsystem.validation.Validator;

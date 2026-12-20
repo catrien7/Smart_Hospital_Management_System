@@ -4,13 +4,8 @@
  */
 package com.mycompany.smarthospitalmanagmentsystem.proxy;
 
-/**
- *
- * @author youssra67
- */
-
-import com.mycompany.smarthospitalmanagmentsystem.util.Role;
 import com.mycompany.smarthospitalmanagmentsystem.staff.User;
+import com.mycompany.smarthospitalmanagmentsystem.util.Role;
 
 public class NavigationProxy {
 

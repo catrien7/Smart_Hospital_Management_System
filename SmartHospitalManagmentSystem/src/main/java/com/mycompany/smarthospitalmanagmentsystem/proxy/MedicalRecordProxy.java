@@ -2,8 +2,8 @@ package com.mycompany.smarthospitalmanagmentsystem.proxy;
 
 import com.mycompany.smarthospitalmanagmentsystem.domain.clinical.MedicalRecord;
 import com.mycompany.smarthospitalmanagmentsystem.staff.User;
-import com.mycompany.smarthospitalmanagmentsystem.util.Role;
 import com.mycompany.smarthospitalmanagmentsystem.util.Result;
+import com.mycompany.smarthospitalmanagmentsystem.util.Role;
 import com.mycompany.smarthospitalmanagmentsystem.util.errors.ClinicalServiceError;
 
 import java.util.List;

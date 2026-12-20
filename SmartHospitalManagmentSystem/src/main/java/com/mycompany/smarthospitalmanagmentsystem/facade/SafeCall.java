@@ -4,9 +4,6 @@
  */
 package com.mycompany.smarthospitalmanagmentsystem.facade;
 
-import com.mycompany.smarthospitalmanagmentsystem.util.Result;
-import com.mycompany.smarthospitalmanagmentsystem.util.errors.CommonError;
-import com.mycompany.smarthospitalmanagmentsystem.util.errors.StorageException;
 /**
  *
  * @author youssra67
@@ -14,6 +11,10 @@ import com.mycompany.smarthospitalmanagmentsystem.util.errors.StorageException;
 import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import com.mycompany.smarthospitalmanagmentsystem.util.Result;
+import com.mycompany.smarthospitalmanagmentsystem.util.errors.CommonError;
+import com.mycompany.smarthospitalmanagmentsystem.util.errors.StorageException;
 
 final class SafeCall {
     private static final Logger LOG = Logger.getLogger(SafeCall.class.getName());

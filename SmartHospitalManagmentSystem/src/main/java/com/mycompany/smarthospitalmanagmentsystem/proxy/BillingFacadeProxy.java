@@ -13,7 +13,7 @@ import com.mycompany.smarthospitalmanagmentsystem.util.Result;
 import com.mycompany.smarthospitalmanagmentsystem.util.errors.AccessError;
 import com.mycompany.smarthospitalmanagmentsystem.util.errors.ErrorCode;
 import com.mycompany.smarthospitalmanagmentsystem.proxy.permission.*;
-import com.mycompany.smarthospitalmanagmentsystem.util.Result;
+
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;

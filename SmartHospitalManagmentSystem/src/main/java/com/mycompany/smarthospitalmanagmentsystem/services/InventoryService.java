@@ -1,9 +1,9 @@
 package com.mycompany.smarthospitalmanagmentsystem.services;
 
-import com.mycompany.smarthospitalmanagmentsystem.util.Result;
-import com.mycompany.smarthospitalmanagmentsystem.util.errors.InventoryServiceError;
 import com.mycompany.smarthospitalmanagmentsystem.domain.pharmacy.Medication;
 import com.mycompany.smarthospitalmanagmentsystem.repository.MedicationRepository;
+import com.mycompany.smarthospitalmanagmentsystem.util.Result;
+import com.mycompany.smarthospitalmanagmentsystem.util.errors.InventoryServiceError;
 
 import java.util.List;
 
