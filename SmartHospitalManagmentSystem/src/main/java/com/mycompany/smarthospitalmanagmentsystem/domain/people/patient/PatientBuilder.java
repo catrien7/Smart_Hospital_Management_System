@@ -1,5 +1,4 @@
-package com.mycompany.smarthospitalmanagmentsystem.domain.Patient;
-
+package com.mycompany.smarthospitalmanagmentsystem.domain.people.patient;
 
 public class PatientBuilder {
 
@@ -41,9 +40,19 @@ public class PatientBuilder {
     }
 
     public Patient build() {
+
         if (id == null || id.isBlank()) {
-            throw new IllegalStateException("Patient ID is required. Use setId(ids.next(\"P\")).");
+            throw new IllegalStateException("Patient ID is required.");
         }
+
+        if (name == null || name.isBlank()) {
+            throw new IllegalStateException("Patient name is required.");
+        }
+
+        if (age <= 0) {
+            throw new IllegalStateException("Patient age must be greater than zero.");
+        }
+
         return new Patient(id, name, age, phoneNumber, address, email);
     }
 }

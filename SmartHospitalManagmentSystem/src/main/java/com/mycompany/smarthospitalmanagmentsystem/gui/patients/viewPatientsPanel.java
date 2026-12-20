@@ -5,7 +5,7 @@ import java.awt.*;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
 
-import com.mycompany.smarthospitalmanagmentsystem.domain.Patient.Patient;
+import com.mycompany.smarthospitalmanagmentsystem.domain.people.patient.Patient;
 import com.mycompany.smarthospitalmanagmentsystem.facade.PatientFacade;
 import com.mycompany.smarthospitalmanagmentsystem.gui.theme.Theme;
 import com.mycompany.smarthospitalmanagmentsystem.gui.theme.UIConstants;
@@ -169,7 +169,7 @@ public class viewPatientsPanel extends JPanel {
         for (Patient p : loaded) {
 
             tableModel.addRow(new Object[]{
-                p.getPatientid(),
+                p.getPatientId(),
                 p.getName(),
                 p.getAge(),
                 p.getPhoneNumber()

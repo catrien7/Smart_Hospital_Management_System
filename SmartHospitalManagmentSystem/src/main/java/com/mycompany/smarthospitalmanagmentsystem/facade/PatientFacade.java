@@ -2,7 +2,7 @@ package com.mycompany.smarthospitalmanagmentsystem.facade;
 
 import java.util.List;
 
-import com.mycompany.smarthospitalmanagmentsystem.domain.Patient.Patient;
+import com.mycompany.smarthospitalmanagmentsystem.domain.people.patient.Patient;
 import com.mycompany.smarthospitalmanagmentsystem.services.patientService;
 import com.mycompany.smarthospitalmanagmentsystem.util.Result;
 

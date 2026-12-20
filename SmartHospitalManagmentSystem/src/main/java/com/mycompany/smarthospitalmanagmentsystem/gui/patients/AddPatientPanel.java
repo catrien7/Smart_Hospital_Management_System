@@ -6,7 +6,7 @@ import java.awt.*;
 import com.mycompany.smarthospitalmanagmentsystem.util.Result;
 import javax.swing.*;
 
-import com.mycompany.smarthospitalmanagmentsystem.domain.Patient.Patient;
+import com.mycompany.smarthospitalmanagmentsystem.domain.people.patient.Patient;
 import com.mycompany.smarthospitalmanagmentsystem.facade.PatientFacade;
 import com.mycompany.smarthospitalmanagmentsystem.gui.theme.Theme;
 import com.mycompany.smarthospitalmanagmentsystem.gui.theme.UIConstants;

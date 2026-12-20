@@ -3,7 +3,7 @@ package com.mycompany.smarthospitalmanagmentsystem.services;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.mycompany.smarthospitalmanagmentsystem.domain.Patient.*;
+import com.mycompany.smarthospitalmanagmentsystem.domain.people.patient.*;
 import com.mycompany.smarthospitalmanagmentsystem.repository.DepartmentRepository;
 import com.mycompany.smarthospitalmanagmentsystem.repository.UserRepository;
 import com.mycompany.smarthospitalmanagmentsystem.repository.patientsRepositry;
@@ -52,10 +52,10 @@ public Result<Patient> addSPatient(String name, int age, String phoneNumber, Str
 
     }
 
-
-  public List<Patient> getAllPatients() {
-    return new ArrayList<>(patRepositry.getAllPatients().values());
+public List<Patient> getAllPatients() {
+    return patRepositry.getAllPatients();
 }
+
 
     private boolean isBlank(String s) {
         return s == null || s.isBlank();
