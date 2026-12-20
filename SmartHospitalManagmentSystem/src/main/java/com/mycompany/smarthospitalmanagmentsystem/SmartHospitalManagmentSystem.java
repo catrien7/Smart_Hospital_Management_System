@@ -13,8 +13,10 @@ import com.mycompany.smarthospitalmanagmentsystem.facade.DefaultReportsFacade;
 import com.mycompany.smarthospitalmanagmentsystem.facade.DefaultStaffFacade;
 import com.mycompany.smarthospitalmanagmentsystem.facade.ReportsFacade;
 import com.mycompany.smarthospitalmanagmentsystem.facade.StaffFacade;
+import com.mycompany.smarthospitalmanagmentsystem.gui.appointment.AppointmentsPanel;
 import com.mycompany.smarthospitalmanagmentsystem.gui.common.LoginPanel;
 import com.mycompany.smarthospitalmanagmentsystem.gui.common.MainFrame;
+import com.mycompany.smarthospitalmanagmentsystem.gui.queue.PatientQueuePanel;
 import com.mycompany.smarthospitalmanagmentsystem.gui.staff.StaffPanel;
 import com.mycompany.smarthospitalmanagmentsystem.proxy.MedicalRecordProxy;
 import com.mycompany.smarthospitalmanagmentsystem.proxy.RealMedicalRecordAccess;
@@ -26,6 +28,10 @@ import com.mycompany.smarthospitalmanagmentsystem.repository.*;
 import com.mycompany.smarthospitalmanagmentsystem.services.*;
 import com.mycompany.smarthospitalmanagmentsystem.staff.*;
 import com.mycompany.smarthospitalmanagmentsystem.util.IdGenerator;
+
+import main.java.com.mycompany.smarthospitalmanagmentsystem.facade.PatientQueueFacade;
+import main.java.com.mycompany.smarthospitalmanagmentsystem.proxy.PatientQueueProxy;
+
 import com.mycompany.smarthospitalmanagmentsystem.util.*;
 
 import javax.swing.JFrame;
@@ -177,6 +183,41 @@ public class SmartHospitalManagmentSystem {
                 StaffProxy staffProxy
                         = new StaffProxy(staffFacade, session);
 
+                //=========================================================================
+
+                // 1. Create Facades
+
+                AppointmentsFacade appointmentsFacade =
+                        new AppointmentsFacade(
+                                appointmentService,
+                                availabilityService
+                        );
+                
+                PatientQueueFacade queueFacade =
+                        new PatientQueueFacade(
+                                queueService,
+                                appointmentService
+                        );
+                
+                // 2. Create Proxies
+                
+                AppointmentsProxy appointmentsProxy =
+                        new AppointmentsProxy(appointmentsFacade);
+                
+                PatientQueueProxy queueProxy =
+                        new PatientQueueProxy(queueFacade);
+                
+                // 3. Create GUI Panels
+                
+                AppointmentsPanel appointmentsPanel =
+                        new AppointmentsPanel(appointmentsProxy);
+                
+                PatientQueuePanel patientQueuePanel =
+                        new PatientQueuePanel(queueProxy);
+
+                //===========================================================
+
+
                 // 5. Show Login JFrame first, then launch MainFrame on success
                 AuthService authService = new AuthService(userRepository, session);
 
@@ -200,6 +241,10 @@ public class SmartHospitalManagmentSystem {
                     );
 
                     frame.setStaffPanel(staffPanel);
+
+                    frame.setAppointmentsPanel(appointmentsPanel);
+                    frame.setPatientQueuePanel(patientQueuePanel);
+
                     frame.setLocationRelativeTo(null);
                     frame.setVisible(true);
 
